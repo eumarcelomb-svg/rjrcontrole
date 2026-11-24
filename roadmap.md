@@ -1,3 +1,4 @@
+- [x] Exportar histórico de refeições em Excel e PDF com quantidades e totais do período; verificar filtros, cálculos e downloads.
 - [x] Criar página de refeições com quantidades diárias manuais, café a R$11 e almoço a R$20; verificar gravação, edição e totais no computador e celular.
 - [x] Recalcular frequência com sábado normal até 12h e extra de 50% depois; testar totais.
 - [x] Recalcular folhas já fechadas e seus PDFs com a nova regra, preservando salários históricos e ajustes manuais.

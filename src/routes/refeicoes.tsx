@@ -8,6 +8,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { carregarRefeicoes, gravarRefeicoes, registrarRefeicao, filtrarRefeicoes, totalRefeicoes, PRECO_CAFE, PRECO_ALMOCO, type Refeicao } from "@/lib/refeicoes";
 import { fmtR, iso } from "@/lib/frequencia";
 import logo from "@/assets/rjr-logo.jpg.asset.json";
+import { RefeicoesExportActions } from "@/components/refeicoes-export-actions";
 
 export const Route = createFileRoute("/refeicoes")({
   ssr: false,
@@ -98,6 +99,7 @@ function ControleRefeicoes() {
           <div className="space-y-1.5"><label htmlFor="refeicoes-inicio" className="text-xs font-medium">De</label><Input id="refeicoes-inicio" type="date" value={inicio} onChange={(e) => setInicio(e.target.value)} /></div>
           <div className="space-y-1.5"><label htmlFor="refeicoes-fim" className="text-xs font-medium">Até</label><Input id="refeicoes-fim" type="date" value={fim} onChange={(e) => setFim(e.target.value)} /></div>
           <Button variant="ghost" onClick={() => { setInicio(""); setFim(""); }}>Todo o histórico</Button>
+          <RefeicoesExportActions key={JSON.stringify([registros, inicio, fim])} registros={registros} inicio={inicio} fim={fim} disabled={!loaded || intervaloInvalido || !linhas.length} />
         </section>
         {intervaloInvalido && <p role="alert" className="text-sm text-destructive">A data inicial deve ser anterior ou igual à data final.</p>}
         <section aria-label="Totais do período" className="grid gap-5 border-y py-5 sm:grid-cols-3">
