@@ -76,6 +76,8 @@ function Index() {
   const [ocupado, setOcupado] = useState(false);
   const [backupPronto, setBackupPronto] = useState<string | null>(null);
   const arquivoBackup = useRef<HTMLInputElement>(null);
+  const tabelaScroll = useRef<HTMLDivElement>(null);
+  const colunaHoje = useRef<HTMLTableCellElement>(null);
 
   const ultimo = useRef<Estado | null>(null);
   const fila = useRef<Promise<void>>(Promise.resolve());
@@ -220,6 +222,25 @@ function Index() {
   /** Com mais colunas na tela do celular, o nome encurta para as datas caberem. */
   const nomeCurto = semanaAberta || visao.totais;
 
+  useEffect(() => {
+    if (!loaded || mensal || !window.matchMedia("(max-width: 767px)").matches) return;
+    const frame = requestAnimationFrame(() => {
+      const container = tabelaScroll.current;
+      const coluna = colunaHoje.current;
+      const nome = container?.querySelector("thead th");
+      if (!container || !coluna || !nome) return;
+      const esquerda = coluna.getBoundingClientRect().left - container.getBoundingClientRect().left + container.scrollLeft;
+      container.scrollTo({ left: Math.max(0, esquerda - nome.getBoundingClientRect().width), behavior: "instant" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [loaded, mensal, dias, semanaAberta, visao.totais]);
+
+  const alternarVinculo = (c: Colaborador) => {
+    const atualizado = { ...c, ativo: !c.ativo };
+    setCols((cs) => cs.map((x) => x.id === c.id ? atualizado : x));
+    setFicha((atual) => atual?.id === c.id ? atualizado : atual);
+  };
+
   const salvar = (c: Colaborador) => {
     setCols((cs) => (cs.some((x) => x.id === c.id) ? cs.map((x) => (x.id === c.id ? c : x)) : [...cs, c]));
     setEdit(null);
@@ -350,7 +371,7 @@ function Index() {
           </DropdownMenu>
         </div>
 
-        <div className="overflow-auto rounded-md border bg-card">
+        <div ref={tabelaScroll} className="overflow-auto rounded-md border bg-card">
           <table className={`w-full border-collapse text-sm ${nomeCurto ? "min-w-max md:min-w-0" : ""}`}>
             <thead className="sticky top-0 z-10 bg-muted">
               <tr>
@@ -363,12 +384,15 @@ function Index() {
                   return (
                     <th
                       key={k}
+                      ref={k === hoje ? colunaHoje : undefined}
+                      aria-current={k === hoje ? "date" : undefined}
                       onClick={() => marcarColuna(k)}
                       title="Marcar presença para todos"
                       className={`${clsDia(k)} cursor-pointer border-b border-r px-1 py-1 text-center text-xs hover:bg-accent ${fds ? "text-muted-foreground/60" : ""} ${k === hoje ? "bg-primary/15" : ""}`}
                     >
                       <div>{WD[d.getDay()]}</div>
                       <div className="font-mono">{String(d.getDate()).padStart(2, "0")}</div>
+                      {k === hoje && <div className="text-[9px] font-bold text-primary">Hoje</div>}
                       {ehFeriado(d, jornada) ? <div className="text-[9px] text-primary">Feriado</div> : d.getDay() === 6 ? <div className="text-[9px] text-primary">50% após 12h</div> : d.getDay() === 0 && <div className="text-[9px] text-primary">Extra</div>}
                       {(() => {
                         if (fds || k > hoje) return null;
@@ -394,7 +418,12 @@ function Index() {
               {lista.map((c) => (
                 <tr key={c.id} className={`hover:bg-accent/40 ${c.ativo ? "" : "opacity-50"}`}>
                   <td className="sticky left-0 border-b border-r bg-card px-2 py-1 font-medium">
-                    <button className={`text-left hover:text-primary hover:underline ${nomeCurto ? "block max-w-24 truncate" : ""}`} onClick={() => setFicha(c)}>{c.nome}</button>
+                    <div className="flex items-center justify-between gap-1">
+                      <button className={`min-w-0 text-left hover:text-primary hover:underline ${nomeCurto ? "block max-w-24 truncate" : ""}`} onClick={() => setFicha(c)}>{c.nome}</button>
+                      <Button variant="ghost" size="icon" className="size-8 shrink-0 md:hidden" onClick={() => alternarVinculo(c)} aria-label={`${c.ativo ? "Desligar" : "Readmitir"} ${c.nome}`} title={c.ativo ? "Desligar colaborador" : "Readmitir colaborador"}>
+                        {c.ativo ? <UserX /> : <UserCheck />}
+                      </Button>
+                    </div>
                     {mensal && <div className="font-mono text-[11px] text-muted-foreground">{fmtCpf(c.cpf)}</div>}
                   </td>
                   {!mensal && <td className="hidden md:table-cell whitespace-nowrap border-b border-r px-2 font-mono text-xs">{fmtCpf(c.cpf)}</td>}
@@ -425,7 +454,7 @@ function Index() {
                     <Button variant="ghost" size="icon" className="size-7" onClick={() => setEdit(c)} aria-label="Editar"><Pencil /></Button>
                     <Button
                       variant="ghost" size="icon" className="size-7"
-                      onClick={() => setCols((cs) => cs.map((x) => (x.id === c.id ? { ...x, ativo: !x.ativo } : x)))}
+                      onClick={() => alternarVinculo(c)}
                       aria-label={c.ativo ? "Desligar" : "Readmitir"} title={c.ativo ? "Desligar" : "Readmitir"}
                     >
                       {c.ativo ? <UserX /> : <UserCheck />}
@@ -511,7 +540,7 @@ function Index() {
         }}
       />
       <SalariosDialog open={salOpen} funcoes={funcoes} valor={salarios} onClose={() => setSalOpen(false)} onSave={(v) => { setSalarios(v); setSalOpen(false); }} />
-      <FichaDialog colab={ficha} periodo={titulo} r={ficha ? resumos.get(ficha.id) ?? null : null} onClose={() => setFicha(null)} onSalarios={() => { setFicha(null); setSalOpen(true); }} onEditar={(c) => { setFicha(null); setEdit(c); }} onExcluir={(c) => setRemover(c)} />
+      <FichaDialog colab={ficha} periodo={titulo} r={ficha ? resumos.get(ficha.id) ?? null : null} onClose={() => setFicha(null)} onSalarios={() => { setFicha(null); setSalOpen(true); }} onEditar={(c) => { setFicha(null); setEdit(c); }} onExcluir={(c) => setRemover(c)} onAlternarVinculo={alternarVinculo} />
       <Dialog open={!!remover} onOpenChange={(o) => !o && setRemover(null)}>
         <DialogContent>
           <DialogHeader><DialogTitle>Excluir colaborador desligado?</DialogTitle></DialogHeader>
@@ -726,7 +755,7 @@ function SalariosDialog({ open, funcoes, valor, onClose, onSave }: { open: boole
   );
 }
 
-function FichaDialog({ colab, periodo, r, onClose, onSalarios, onEditar, onExcluir }: { colab: Colaborador | null; periodo: string; r: ReturnType<typeof resumo> | null; onClose: () => void; onSalarios: () => void; onEditar: (c: Colaborador) => void; onExcluir: (c: Colaborador) => void }) {
+function FichaDialog({ colab, periodo, r, onClose, onSalarios, onEditar, onExcluir, onAlternarVinculo }: { colab: Colaborador | null; periodo: string; r: ReturnType<typeof resumo> | null; onClose: () => void; onSalarios: () => void; onEditar: (c: Colaborador) => void; onExcluir: (c: Colaborador) => void; onAlternarVinculo: (c: Colaborador) => void }) {
   const pixInput = useRef<HTMLInputElement>(null);
   const copiarPix = async () => {
     const chave = colab?.chave_pix?.trim();
@@ -749,6 +778,10 @@ function FichaDialog({ colab, periodo, r, onClose, onSalarios, onEditar, onExclu
         {colab && r && (<>
           <DialogHeader><DialogTitle>{colab.nome}</DialogTitle></DialogHeader>
           <p className="text-xs text-muted-foreground">{fmtCpf(colab.cpf)} · {colab.funcao} · {periodo}</p>
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-sm text-muted-foreground">{colab.ativo ? "Ativo" : "Desligado"}</span>
+            <Button variant="outline" size="sm" onClick={() => onAlternarVinculo(colab)}>{colab.ativo ? <UserX /> : <UserCheck />}{colab.ativo ? "Desligar" : "Readmitir"}</Button>
+          </div>
           <div className="space-y-1.5">
             <label htmlFor="perfil-chave-pix" className="text-sm font-medium">Chave Pix</label>
             {colab.chave_pix ? (
