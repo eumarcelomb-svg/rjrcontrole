@@ -207,10 +207,13 @@ export function resumo(id: string, funcao: string, dias: Date[], m: Marcas, h: H
   const extrasDias: ExtraDia[] = [];
   for (const d of dias) {
     const k = `${id}|${iso(d)}`;
-    const c = calcDia(k, d, m, h, j, p), ex = Math.min(c.h, c.e);
-    normais += c.h - ex;
-    if (extra100(d, j)) e100 += ex; else e50 += ex;
-    if (ex > 0) extrasDias.push({ data: iso(d), horas: ex, pct: extra100(d, j) ? s.pct100 : s.pct50, domingoFeriado: extra100(d, j) });
+    const c = calcDia(k, d, m, h, j, p);
+    normais += c.h;
+    if (c.e > 0) {
+      const ex = c.e;
+      if (extra100(d, j)) e100 += ex; else e50 += ex;
+      extrasDias.push({ data: iso(d), horas: ex, pct: extra100(d, j) ? s.pct100 : s.pct50, domingoFeriado: extra100(d, j) });
+    }
     if (m[k] === "P") P++; else if (m[k] === "F") F++; else if (m[k] === "J") J++;
   }
   const salario = salarioProprio ?? s.porFuncao[funcao] ?? 0;
