@@ -61,3 +61,13 @@ export function calcularFolha(dataPagamento: string, cols: Colaborador[], m: Mar
   });
   return { inicio, fim, itens, total: itens.reduce((t, i) => t + i.total, 0) };
 }
+
+/** Total do perfil na quinzena da data consultada, independente da semana exibida. */
+export function recebimentoColaborador(ref: Date, col: Colaborador, m: Marcas, h: Horas, j: Jornada, p: Pontos, s: Salarios) {
+  const pagamento = ref.getDate() <= 15
+    ? new Date(ref.getFullYear(), ref.getMonth(), 20)
+    : new Date(ref.getFullYear(), ref.getMonth() + 1, 5);
+  const dataPagamento = ymd(pagamento.getFullYear(), pagamento.getMonth() + 1, pagamento.getDate());
+  const folha = calcularFolha(dataPagamento, [col], m, h, j, p, s);
+  return { dataPagamento, inicio: folha.inicio, fim: folha.fim, total: folha.total };
+}

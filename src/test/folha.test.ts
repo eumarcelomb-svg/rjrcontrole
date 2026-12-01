@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calcularFolha, periodoPagamento, proximoPagamento } from "@/lib/folha";
+import { calcularFolha, periodoPagamento, proximoPagamento, recebimentoColaborador } from "@/lib/folha";
 import { ajusteFolhaSchema, lerHorasExtras, type AjusteFolha } from "@/lib/ajustes-folha";
 describe("folha quinzenal", () => {
   it("dia 20 paga 01 a 15 do mês", () => expect(periodoPagamento("2026-11-20")).toEqual({ inicio: "2026-11-01", fim: "2026-11-15" }));
@@ -13,6 +13,37 @@ const cols = [{ id, nome: "Teste", cpf: "", funcao: "Montador", ativo: true, sal
 const salarios = { porFuncao: {}, divisor: 220, pct50: 50, pct100: 100 };
 const ajuste = (inicio: string, fim: string, h50: number, h100: number): AjusteFolha => ({ data_pagamento: "2026-11-20", colaborador_id: id, colaborador_nome: "Teste", periodo_inicio: inicio, periodo_fim: fim, horas50: h50, horas100: h100, motivo: "Extras não medidas" });
 const ajustes = [ajuste("2026-11-02", "2026-11-08", 10, 3), ajuste("2026-11-09", "2026-11-15", 8, 2)];
+
+describe("total quinzenal no card do colaborador", () => {
+  const col = { id, nome: "Teste", cpf: "", funcao: "Montador", ativo: true, salario: 2200 };
+  const pontos = {
+    [`${id}|2026-11-03`]: { e: 420, s: 1140 },
+    [`${id}|2026-11-10`]: { e: 420, s: 1080 },
+    [`${id}|2026-11-17`]: { e: 420, s: 1140 },
+    [`${id}|2026-11-24`]: { e: 420, s: 1080 },
+    [`${id}|2026-12-01`]: { e: 420, s: 1080 },
+  };
+  const receber = (ref: Date) => recebimentoColaborador(ref, col, {}, {}, { feriados: [] }, pontos, salarios);
+  it("mantém 50% do salário mais todas as extras de 01–15 entre semanas, pago dia 20", () => {
+    const primeiraSemana = receber(new Date(2026, 10, 3));
+    expect(primeiraSemana).toEqual({ dataPagamento: "2026-11-20", inicio: "2026-11-01", fim: "2026-11-15", total: 1145 });
+    expect(receber(new Date(2026, 10, 10))).toEqual(primeiraSemana);
+    expect(receber(new Date(2026, 10, 15))).toEqual(primeiraSemana);
+    expect(primeiraSemana.total).toBe(calcularFolha("2026-11-20", [col], {}, {}, { feriados: [] }, pontos, salarios).total);
+  });
+  it("mantém a quinzena 16–fim entre semanas, paga dia 05 seguinte, excluindo outras quinzenas", () => {
+    const segundaQuinzena = receber(new Date(2026, 10, 16));
+    expect(segundaQuinzena).toEqual({ dataPagamento: "2026-12-05", inicio: "2026-11-16", fim: "2026-11-30", total: 1145 });
+    expect(receber(new Date(2026, 10, 24))).toEqual(segundaQuinzena);
+    expect(receber(new Date(2026, 10, 30))).toEqual(segundaQuinzena);
+  });
+  it("inicia nova quinzena apenas na mudança de período, preservando a base de 50%", () => {
+    expect(receber(new Date(2026, 11, 1))).toEqual({ dataPagamento: "2026-12-20", inicio: "2026-12-01", fim: "2026-12-15", total: 1115 });
+  });
+  it("a segunda quinzena de dezembro é paga em 05 de janeiro", () => {
+    expect(receber(new Date(2026, 11, 31))).toEqual({ dataPagamento: "2027-01-05", inicio: "2026-12-16", fim: "2026-12-31", total: 1100 });
+  });
+});
 
 describe("correções pontuais de extras na folha", () => {
   it("soma as semanas 02–08/11 e 09–15/11 a 50% e 100% no pagamento de 20/11", () => {
