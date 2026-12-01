@@ -84,7 +84,15 @@ export function FolhaPage({ cols, marcas, horas, jornada, pontos, salarios }: Pr
             return <tr key={i.colaborador_id} className="border-b">
               <td className="py-2"><div className="font-medium">{i.nome}</div><div className="text-xs text-muted-foreground">{i.funcao}</div></td>
               <td className="text-right">{fmtR(i.base)}</td>
-              <td className="text-right">{fmtH(i.horasSabado ?? 0)}<div className="text-xs text-muted-foreground">{fmtR((i.horasSabado ?? 0) * (i.valorHora ?? 0))}</div></td>
+              <td className="text-right">
+                {fmtH(i.horasSabado ?? 0)}
+                <div className="text-xs text-muted-foreground">{fmtR((i.horasSabado ?? 0) * (i.valorHora ?? 0))}</div>
+                {i.sabadosDias && i.sabadosDias.length > 0 && (
+                  <div className="mt-0.5 text-[10px] text-muted-foreground">
+                    {i.sabadosDias.map((s) => `${br(s.data)} (${fmtH(s.horas)})`).join(", ")}
+                  </div>
+                )}
+              </td>
               <td className="text-right">{fmtH(i.e50)}<div className="text-xs text-muted-foreground">{fmtR(i.v50)}</div></td>
               <td className="text-right">{fmtH(i.e100)}<div className="text-xs text-muted-foreground">{fmtR(i.v100)}</div></td>
               <td className="text-right">{i.faltas}</td>

@@ -36,7 +36,8 @@ export function proximoPagamento(ref: Date): string {
 }
 
 export type ExtraFolha = { data: string; horas: number; pct: number; valor: number };
-export type ItemFolha = { colaborador_id: string; nome: string; funcao: string; salario: number; base: number; e50: number; e100: number; v50: number; v100: number; faltas: number; horasSabado?: number; total: number; ajustes?: AjusteFolha[]; extrasDias?: ExtraFolha[]; valorHora?: number; pct50?: number; pct100?: number };
+export type SabadoFolha = { data: string; horas: number; valor: number };
+export type ItemFolha = { colaborador_id: string; nome: string; funcao: string; salario: number; base: number; e50: number; e100: number; v50: number; v100: number; faltas: number; horasSabado?: number; total: number; ajustes?: AjusteFolha[]; extrasDias?: ExtraFolha[]; sabadosDias?: SabadoFolha[]; valorHora?: number; pct50?: number; pct100?: number };
 
 export function calcularFolha(dataPagamento: string, cols: Colaborador[], m: Marcas, h: Horas, j: Jornada, p: Pontos, s: Salarios, ajustes: AjusteFolha[] = []) {
   const { inicio, fim } = periodoPagamento(dataPagamento);
@@ -64,6 +65,12 @@ export function calcularFolha(dataPagamento: string, cols: Colaborador[], m: Mar
     const e100 = r.e100 + ajustesColaborador.reduce((t, a) => t + a.horas100, 0);
     const v50 = e50 * r.valorHora * (1 + s.pct50 / 100);
     const v100 = e100 * r.valorHora * (1 + s.pct100 / 100);
+    const sabadosDias = dias.filter((d) => d.getDay() === 6).map((d) => {
+      const k = `${c.id}|${ymd(d.getFullYear(), d.getMonth() + 1, d.getDate())}`;
+      const cd = calcDia(k, d, m, h, j, p);
+      const horasTotal = cd.h + cd.e;
+      return horasTotal > 0 ? { data: ymd(d.getFullYear(), d.getMonth() + 1, d.getDate()), horas: horasTotal, valor: cd.h * r.valorHora + cd.e * r.valorHora * (1 + s.pct50 / 100) } : null;
+    }).filter(Boolean) as SabadoFolha[];
     const sabadoExtrasDias = dias.filter((d) => d.getDay() === 6).map((d) => {
       const k = `${c.id}|${ymd(d.getFullYear(), d.getMonth() + 1, d.getDate())}`;
       const cd = calcDia(k, d, m, h, j, p);
@@ -72,7 +79,7 @@ export function calcularFolha(dataPagamento: string, cols: Colaborador[], m: Mar
     const valorSabado = vNormaisSabado + sabadoExtrasDias.reduce((acc, e) => acc + e.valor, 0);
     const extrasMapeadas = [...r.extrasDias, ...sabadoExtrasDias];
     const extrasDias = [...extrasMapeadas, ...ajustesColaborador.map(a => ({ data: a.periodo_inicio, horas: a.horas50 + a.horas100, pct: a.horas100 > 0 ? 100 : 50, valor: (a.horas50 * r.valorHora * (1 + s.pct50 / 100)) + (a.horas100 * r.valorHora * (1 + s.pct100 / 100)) }))].map((e) => ({ data: e.data, horas: e.horas, pct: e.pct, valor: e.valor }));
-    return { colaborador_id: c.id, nome: c.nome, funcao: c.funcao, salario: r.salario, base, e50, e100, v50, v100, faltas: r.f, horasSabado, total: base + v50 + v100 + valorSabado, ajustes: ajustesColaborador, extrasDias, valorHora: r.valorHora, pct50: s.pct50, pct100: s.pct100 };
+    return { colaborador_id: c.id, nome: c.nome, funcao: c.funcao, salario: r.salario, base, e50, e100, v50, v100, faltas: r.f, horasSabado, total: base + v50 + v100 + valorSabado, ajustes: ajustesColaborador, extrasDias, sabadosDias, valorHora: r.valorHora, pct50: s.pct50, pct100: s.pct100 };
   });
   return { inicio, fim, itens, total: itens.reduce((t, i) => t + i.total, 0) };
 }
