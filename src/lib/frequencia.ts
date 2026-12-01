@@ -13,6 +13,8 @@ export interface Colaborador {
   valorDiaria?: number | null | undefined;
   /** Chave Pix opcional para copiar no perfil do colaborador. */
   chave_pix?: string | null | undefined;
+  /** Define se o colaborador recebe hora extra (padrão true). */
+  recebeExtra?: boolean | null | undefined;
 }
 export type Marcas = Record<string, Status>; // `${id}|${yyyy-mm-dd}`
 

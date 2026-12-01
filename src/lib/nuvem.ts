@@ -32,7 +32,7 @@ async function lerNuvem(): Promise<Estado> {
     lerTodas("salarios_funcao", "funcao"),
     supabase.from("configuracoes").select("*").eq("id", 1).maybeSingle(),
   ]);
-  const cols = ok(c).map((x) => ({ id: x.id, nome: x.nome, cpf: x.cpf, funcao: x.funcao, ativo: x.ativo, salario: x.salario ?? null, chave_pix: x.chave_pix ?? null }));
+  const cols = ok(c).map((x: any) => ({ id: x.id, nome: x.nome, cpf: x.cpf, funcao: x.funcao, ativo: x.ativo, salario: x.salario ?? null, chave_pix: x.chave_pix ?? null, recebeExtra: x.recebe_extra ?? x.recebeExtra ?? true }));
   const marcas: Marcas = {}, horas: Horas = {}, pontos: Pontos = {};
   for (const x of ok(r)) {
     const k = `${x.colaborador_id}|${x.data}`;

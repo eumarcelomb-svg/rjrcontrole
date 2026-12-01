@@ -574,6 +574,18 @@ function ColabDialog({ colab, funcoes, onClose, onSave }: { colab: Colaborador |
           <label className="block text-sm">Chave Pix
             <Input maxLength={254} autoCapitalize="none" autoCorrect="off" spellCheck={false} placeholder="CPF, CNPJ, e-mail, telefone ou chave aleatória" value={f.chave_pix ?? ""} onChange={(e) => setF({ ...f, chave_pix: e.target.value })} />
           </label>
+          <div className="flex items-center justify-between pt-2">
+            <div className="space-y-0.5">
+              <label className="text-sm font-medium">Recebe Hora Extra</label>
+              <p className="text-xs text-muted-foreground">Determina se o colaborador tem direito ao cálculo de horas extras</p>
+            </div>
+            <input
+              type="checkbox"
+              checked={f.recebeExtra !== false}
+              onChange={(e) => setF({ ...f, recebeExtra: e.target.checked })}
+              className="h-4 w-4 rounded border-input accent-primary"
+            />
+          </div>
           <label className="block text-sm">Função
             <Input list="funcoes" value={f.funcao} onChange={(e) => setF({ ...f, funcao: e.target.value })} />
             <datalist id="funcoes">{funcoes.map((x) => <option key={x} value={x} />)}</datalist>
