@@ -120,7 +120,7 @@ export const ALMOCO = 60; // minutos de almoço
 export const LIMITE_ALMOCO = 6 * 60;
 const almoco = (min: number) => (min > LIMITE_ALMOCO ? ALMOCO : 0);
 export const ehFeriado = (d: Date, j: Jornada) => j.feriados.includes(iso(d));
-/** Fim do expediente (min); domingo e feriado são integralmente extras. */
+/** Fim do expediente (min); domingo e feriado são integralmente extras. No sábado o expediente normal termina às 12:00, e após as 12:00 começa a hora extra. */
 export const fimDia = (d: Date, j: Jornada): number | null => {
   const w = d.getDay();
   if (w === 0 || ehFeriado(d, j)) return null;
@@ -133,16 +133,24 @@ export const calcPonto = (p: Ponto | undefined, d: Date, j: Jornada): { h: numbe
   if (!p || p.e === undefined || p.s === undefined || p.s <= p.e) return null;
   const fim = fimDia(d, j);
   if (fim === null) { const h = Math.max(0, p.s - p.e - almoco(p.s - p.e)) / 60; return { h, e: h }; }
+  const w = d.getDay();
+  if (w === 6) {
+    const totalMin = Math.max(0, p.s - p.e - almoco(p.s - p.e));
+    const h = totalMin / 60;
+    const extraMin = Math.max(0, p.s - Math.max(12 * 60, p.e));
+    const e = Math.min(extraMin, totalMin) / 60;
+    return { h, e };
+  }
   const e = p.e >= INICIO - TOLERANCIA && p.e <= INICIO ? INICIO : p.e;
   const s = p.s >= fim - TOLERANCIA && p.s <= fim ? fim : p.s;
   const extraBruta = Math.max(0, Math.min(INICIO, s) - e) + Math.max(0, s - Math.max(fim, e));
-  // No sábado, a manhã 07–12 fica normal; o almoço do turno longo reduz primeiro as extras.
-  const extra = d.getDay() === 6 ? Math.max(0, extraBruta - almoco(s - e)) : extraBruta;
   const h = Math.max(0, s - e - almoco(s - e));
-  return { h: h / 60, e: Math.min(extra, h) / 60 };
+  return { h: h / 60, e: Math.min(extraBruta, h) / 60 };
 };
-/** Presença sem horários usa 07:00–17:00 nos dias extras; a jornada normal continua zero. */
+/** Presença sem horários usa 07:00–17:00 nos dias extras; no sábado sem ponto assume 07:00–12:00 (sem extras presumidas). */
 export const horasPresenca = (d: Date, j: Jornada) => {
+  const w = d.getDay();
+  if (w === 6) return (12 * 60 - INICIO - almoco(12 * 60 - INICIO)) / 60;
   const fim = fimDia(d, j) ?? 17 * 60;
   return (fim - INICIO - almoco(fim - INICIO)) / 60;
 };
