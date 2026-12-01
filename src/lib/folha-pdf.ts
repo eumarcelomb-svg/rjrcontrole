@@ -12,7 +12,7 @@ export function detalhesExtrasFolha(item: ItemFolha): DetalheExtraFolha[] {
   const preco50 = item.e50 > 0 ? item.v50 / item.e50 : 0;
   const preco100 = item.e100 > 0 ? item.v100 / item.e100 : 0;
   for (const e of [...(item.extrasDias ?? [])].sort((a, b) => a.data.localeCompare(b.data))) {
-    linhas.push({ periodo: br(e.data), descricao: "Extra registrada na frequência", horas: e.horas, pct: e.pct, valor: e.valor });
+    linhas.push({ periodo: br(e.data), descricao: `Extra ${e.pct}% registrada na frequência`, horas: e.horas, pct: e.pct, valor: e.valor });
   }
   for (const a of [...(item.ajustes ?? [])].sort((a, b) => a.periodo_inicio.localeCompare(b.periodo_inicio))) {
     for (const [horas, pct, preco] of [[a.horas50, item.pct50 ?? 50, preco50], [a.horas100, item.pct100 ?? 100, preco100]]) {
