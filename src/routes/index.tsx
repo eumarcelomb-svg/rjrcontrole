@@ -774,7 +774,7 @@ function FichaDialog({ colab, periodo, r, onClose, onSalarios, onEditar, onExclu
   );
   return (
     <Dialog open={!!colab} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent>
+      <DialogContent className="max-h-[90dvh] overflow-y-auto">
         {colab && r && (<>
           <DialogHeader><DialogTitle>{colab.nome}</DialogTitle></DialogHeader>
           <p className="text-xs text-muted-foreground">{fmtCpf(colab.cpf)} · {colab.funcao} · {periodo}</p>
