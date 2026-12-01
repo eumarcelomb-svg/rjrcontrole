@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-import { Trash2, Plus, Pencil, RotateCw } from "lucide-react";
+import { Trash2, Plus, Pencil, RotateCw, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { fmtH, fmtR, type Colaborador, type Horas, type Jornada, type Marcas, type Pontos, type Salarios } from "@/lib/frequencia";
 import { calcularFolha, datasPagamento, proximoPagamento } from "@/lib/folha";
@@ -79,15 +79,46 @@ export function FolhaPage({ cols, marcas, horas, jornada, pontos, salarios }: Pr
       <div className="overflow-x-auto">
         <table className="w-full min-w-[620px] text-sm">
           <thead><tr className="border-b text-left text-xs text-muted-foreground"><th className="py-2">Colaborador</th><th className="text-right">50% salário</th><th className="text-right">Sábado</th><th className="text-right">Extras 50%</th><th className="text-right">Extras 100%</th><th className="text-right">Faltas</th><th className="text-right">Total</th></tr></thead>
-          <tbody>{itens.map((i) => <tr key={i.colaborador_id} className="border-b">
-            <td className="py-2"><div className="font-medium">{i.nome}</div><div className="text-xs text-muted-foreground">{i.funcao}</div></td>
-            <td className="text-right">{fmtR(i.base)}</td>
-            <td className="text-right">{fmtH(i.horasSabado ?? 0)}<div className="text-xs text-muted-foreground">{fmtR((i.horasSabado ?? 0) * (i.valorHora ?? 0))}</div></td>
-            <td className="text-right">{fmtH(i.e50)}<div className="text-xs text-muted-foreground">{fmtR(i.v50)}</div></td>
-            <td className="text-right">{fmtH(i.e100)}<div className="text-xs text-muted-foreground">{fmtR(i.v100)}</div></td>
-            <td className="text-right">{i.faltas}</td>
-            <td className="text-right font-semibold">{fmtR(i.total)}</td>
-          </tr>)}</tbody>
+          <tbody>{itens.map((i) => {
+            const [gerandoIndiv, setGerandoIndiv] = useState(false);
+            return <tr key={i.colaborador_id} className="border-b">
+              <td className="py-2"><div className="font-medium">{i.nome}</div><div className="text-xs text-muted-foreground">{i.funcao}</div></td>
+              <td className="text-right">{fmtR(i.base)}</td>
+              <td className="text-right">{fmtH(i.horasSabado ?? 0)}<div className="text-xs text-muted-foreground">{fmtR((i.horasSabado ?? 0) * (i.valorHora ?? 0))}</div></td>
+              <td className="text-right">{fmtH(i.e50)}<div className="text-xs text-muted-foreground">{fmtR(i.v50)}</div></td>
+              <td className="text-right">{fmtH(i.e100)}<div className="text-xs text-muted-foreground">{fmtR(i.v100)}</div></td>
+              <td className="text-right">{i.faltas}</td>
+              <td className="text-right font-semibold">
+                <div className="flex items-center justify-end gap-2">
+                  <span>{fmtR(i.total)}</span>
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    title="Baixar holerite individual em PDF"
+                    aria-label={`Baixar holerite de ${i.nome}`}
+                    disabled={gerandoIndiv}
+                    onClick={async () => {
+                      setGerandoIndiv(true);
+                      try {
+                        const fechamentoObj = ver ?? { id: "temp", data_pagamento: data, periodo_inicio: folha.inicio, periodo_fim: folha.fim, itens, total: folha.total, created_at: new Date().toISOString() };
+                        const { criarPdfFolha, baixarPdfFolha } = await import("@/lib/folha-pdf");
+                        const blob = await criarPdfFolha(fechamentoObj, i.colaborador_id);
+                        const nomeArquivo = `pagamento-rjr-${fechamentoObj.data_pagamento}-${i.nome.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zA-Z0-9]+/g, "-")}.pdf`;
+                        await baixarPdfFolha(blob, nomeArquivo);
+                        toast.success(`Holerite de ${i.nome} gerado.`);
+                      } catch (e) {
+                        toast.error((e as Error).message || "Erro ao gerar holerite.");
+                      } finally {
+                        setGerandoIndiv(false);
+                      }
+                    }}
+                  >
+                    <FileText className="h-4 w-4" />
+                  </Button>
+                </div>
+              </td>
+            </tr>;
+          })}</tbody>
           <tfoot><tr><td className="py-2 font-semibold" colSpan={6}>Total da folha</td><td className="text-right font-bold">{fmtR(ver ? ver.total : folha.total)}</td></tr></tfoot>
         </table>
       </div>
