@@ -128,7 +128,7 @@ export const ehFeriado = (d: Date, j: Jornada) => j.feriados.includes(iso(d));
 export const fimDia = (d: Date, j: Jornada): number | null => {
   const w = d.getDay();
   if (w === 0 || ehFeriado(d, j)) return null;
-  if (w === 6) return 12 * 60;
+  if (w === 6) return null; // Sábado inteiro como extra para fins de cálculo de jornada normal
   return w === 5 ? 16 * 60 : 17 * 60;
 };
 export const jornadaDia = (d: Date, j: Jornada) => { const f = fimDia(d, j); return f === null ? 0 : (f - INICIO - almoco(f - INICIO)) / 60; };
@@ -161,31 +161,37 @@ export const horasPresenca = (d: Date, j: Jornada) => {
 };
 /** Ponto com só entrada ou só saída: completa o lado que falta com o horário normal (07:00 / fim do expediente). */
 export const pontoPresumido = (p: Ponto | undefined, d: Date, j: Jornada): Ponto | undefined =>
-  !p || (p.e === undefined && p.s === undefined) ? undefined : { e: p.e ?? INICIO, s: p.s ?? fimDia(d, j) ?? 17 * 60 };
-/** Horas e extras do dia: ponto completo > valor informado > ponto parcial presumido > duração padrão da presença. */
+  !p || (p.e === undefined && p.s === undefined) ? undefined : { e: p.e ?? INICIO, s: p.s ?? (d.getDay() === 6 ? 12 * 60 : (fimDia(d, j) ?? 17 * 60)) };
+/** Horas e extras do dia: sábado das 7h às 12h (ou presença/ponto) é computado inteiramente como hora extra. */
 export const calcDia = (k: string, d: Date, m: Marcas, h: Horas, j: Jornada, p: Pontos = {}): { h: number; e: number } => {
+  const w = d.getDay();
+  if (w === 6) {
+    const pt = p[k];
+    if (pt && pt.e !== undefined && pt.s !== undefined && pt.s > pt.e) {
+      const totalMin = Math.max(0, pt.s - pt.e - (pt.s - pt.e > LIMITE_ALMOCO ? ALMOCO : 0));
+      const ex = totalMin / 60;
+      return { h: 0, e: ex };
+    }
+    const manual = h[k];
+    if (manual !== undefined) {
+      return { h: 0, e: manual };
+    }
+    if (m[k] === "P") {
+      const defMin = Math.max(0, 12 * 60 - INICIO - almoco(12 * 60 - INICIO));
+      return { h: 0, e: defMin / 60 };
+    }
+    return { h: 0, e: 0 };
+  }
   const c = calcPonto(p[k], d, j);
   if (c) return c;
   const manual = h[k];
   if (manual !== undefined) {
-    const w = d.getDay();
-    if (w === 6) {
-      const normalMax = jornadaDia(d, j);
-      const hNorm = Math.min(manual, normalMax);
-      const hExt = Math.max(0, manual - normalMax);
-      return { h: hNorm, e: hExt };
-    }
     return { h: manual, e: Math.min(manual, Math.max(0, manual - jornadaDia(d, j))) };
   }
   if (m[k] !== "P") return { h: 0, e: 0 };
   const parcial = calcPonto(pontoPresumido(p[k], d, j), d, j);
   if (parcial) return parcial;
   const hp = horasPresenca(d, j);
-  const w = d.getDay();
-  if (w === 6) {
-    const normalMax = jornadaDia(d, j);
-    return { h: Math.min(hp, normalMax), e: Math.max(0, hp - normalMax) };
-  }
   return { h: hp, e: Math.max(0, hp - jornadaDia(d, j)) };
 };
 export const horasDia = (k: string, d: Date, m: Marcas, h: Horas, j: Jornada, p: Pontos = {}) => calcDia(k, d, m, h, j, p).h;
