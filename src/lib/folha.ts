@@ -50,9 +50,9 @@ export function calcularFolha(dataPagamento: string, cols: Colaborador[], m: Mar
   }
   const ajustesPagamento = ajustes.map((a) => ajusteFolhaSchema.parse(a)).filter((a) => a.data_pagamento === dataPagamento);
   const itensBrutos: ItemFolha[] = ordenarColaboradores(cols.filter((c) => c.ativo || ajustesPagamento.some((a) => a.colaborador_id === c.id))).map((c) => {
-    const r = resumo(c.id, c.funcao, dias, m, h, j, p, s, c.salario);
-    const horasSabado = dias.filter((d) => d.getDay() === 6).reduce((acc, d) => { const k = `${c.id}|${ymd(d.getFullYear(), d.getMonth() + 1, d.getDate())}`; return acc + calcDia(k, d, m, h, j, p).h; }, 0);
-    const vNormaisSabado = dias.filter((d) => d.getDay() === 6).reduce((acc, d) => { const k = `${c.id}|${ymd(d.getFullYear(), d.getMonth() + 1, d.getDate())}`; return acc + calcDia(k, d, m, h, j, p).h * r.valorHora; }, 0);
+    const r = resumo(c.id, c.funcao, dias, m, h, j, p, s, c.salario, c.ativo);
+    const horasSabado = c.ativo ? dias.filter((d) => d.getDay() === 6).reduce((acc, d) => { const k = `${c.id}|${ymd(d.getFullYear(), d.getMonth() + 1, d.getDate())}`; return acc + calcDia(k, d, m, h, j, p).h; }, 0) : 0;
+    const vNormaisSabado = c.ativo ? dias.filter((d) => d.getDay() === 6).reduce((acc, d) => { const k = `${c.id}|${ymd(d.getFullYear(), d.getMonth() + 1, d.getDate())}`; return acc + calcDia(k, d, m, h, j, p).h * r.valorHora; }, 0) : 0;
     if (c.tipoRecebimento === "diaria") {
       const diasTrabalhados = r.p;
       const valorDiaria = c.salario || 0;
@@ -60,8 +60,8 @@ export function calcularFolha(dataPagamento: string, cols: Colaborador[], m: Mar
       return { colaborador_id: c.id, nome: c.nome, funcao: c.funcao, salario: valorDiaria, base: total, e50: 0, e100: 0, v50: 0, v100: 0, faltas: r.f, horasSabado, total, ajustes: [], extrasDias: [], valorHora: 0, pct50: 0, pct100: 0 };
     }
     const base = c.ativo ? r.salario * PERCENTUAL_QUINZENA : 0;
-    const ajustesColaborador = ajustesPagamento.filter((a) => a.colaborador_id === c.id);
-    const semExtra = c.recebeExtra === false;
+    const ajustesColaborador = c.ativo ? ajustesPagamento.filter((a) => a.colaborador_id === c.id) : [];
+    const semExtra = !c.ativo || c.recebeExtra === false;
     const e50 = semExtra ? 0 : r.e50 + ajustesColaborador.reduce((t, a) => t + a.horas50, 0);
     const e100 = semExtra ? 0 : r.e100 + ajustesColaborador.reduce((t, a) => t + a.horas100, 0);
     const v50 = e50 * r.valorHora * (1 + s.pct50 / 100);
