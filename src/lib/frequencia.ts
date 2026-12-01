@@ -138,7 +138,7 @@ export const calcPonto = (p: Ponto | undefined, d: Date, j: Jornada): { h: numbe
     const totalMin = Math.max(0, p.s - p.e - almoco(p.s - p.e));
     const h = totalMin / 60;
     const extraMin = Math.max(0, p.s - Math.max(12 * 60, p.e));
-    const e = Math.min(extraMin, totalMin) / 60;
+    const e = extraMin / 60;
     return { h, e };
   }
   const e = p.e >= INICIO - TOLERANCIA && p.e <= INICIO ? INICIO : p.e;
