@@ -80,7 +80,8 @@ export function calcularFolha(dataPagamento: string, cols: Colaborador[], m: Mar
     const valorSabado = semExtra ? 0 : (vNormaisSabado + sabadoExtrasDias.reduce((acc, e) => acc + e.valor, 0));
     const extrasMapeadas = [...r.extrasDias, ...sabadoExtrasDias];
     const extrasDias = semExtra ? [] : [...extrasMapeadas, ...ajustesColaborador.map(a => ({ data: a.periodo_inicio, horas: a.horas50 + a.horas100, pct: a.horas100 > 0 ? 100 : 50, valor: (a.horas50 * r.valorHora * (1 + s.pct50 / 100)) + (a.horas100 * r.valorHora * (1 + s.pct100 / 100)) }))].map((e) => ({ data: e.data, horas: e.horas, pct: e.pct, valor: e.valor }));
-    return { colaborador_id: c.id, nome: c.nome, funcao: c.funcao, salario: r.salario, base, e50, e100, v50, v100, faltas: r.f, horasSabado, total: base + v50 + v100 + valorSabado, ajustes: ajustesColaborador, extrasDias, sabadosDias, valorHora: r.valorHora, pct50: s.pct50, pct100: s.pct100 };
+    const totalColaborador = semExtra ? base : (base + v50 + v100 + valorSabado);
+    return { colaborador_id: c.id, nome: c.nome, funcao: c.funcao, salario: r.salario, base, e50, e100, v50, v100, faltas: r.f, horasSabado, total: totalColaborador, ajustes: ajustesColaborador, extrasDias, sabadosDias, valorHora: r.valorHora, pct50: s.pct50, pct100: s.pct100 };
   });
   const itens = itensBrutos.filter((i) => i.base > 0 || i.e50 > 0 || i.e100 > 0 || (i.horasSabado ?? 0) > 0 || (i.ajustes && i.ajustes.length > 0));
   return { inicio, fim, itens, total: itens.reduce((t, i) => t + i.total, 0) };
