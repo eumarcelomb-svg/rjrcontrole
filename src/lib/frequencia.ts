@@ -7,6 +7,10 @@ export interface Colaborador {
   ativo: boolean;
   /** Salário próprio; quando vazio usa o salário da função. */
   salario?: number | null | undefined;
+  /** Tipo de recebimento: quinzenal ou diária. */
+  tipoRecebimento?: "quinzena" | "diaria" | null | undefined;
+  /** Valor da diária quando tipoRecebimento for diaria. */
+  valorDiaria?: number | null | undefined;
   /** Chave Pix opcional para copiar no perfil do colaborador. */
   chave_pix?: string | null | undefined;
 }

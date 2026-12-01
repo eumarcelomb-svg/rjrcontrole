@@ -271,7 +271,7 @@ function Index() {
       <Button variant="outline" size="sm" disabled={!loaded || ocupado} onClick={() => setVtOpen(true)}><DollarSign /> Recebimento de VT</Button>
       <Button variant="outline" size="sm" disabled={!loaded || ocupado} onClick={prepararBackup}><Download /> Exportar backup JSON</Button>
       <Button variant="outline" size="sm" disabled={!loaded || ocupado} onClick={() => arquivoBackup.current?.click()}><Upload /> Restaurar backup JSON</Button>
-      <Button size="sm" onClick={() => setEdit({ id: crypto.randomUUID(), nome: "", cpf: "", funcao: "", ativo: true })}><Plus /> Colaborador</Button>
+      <Button size="sm" onClick={() => setEdit({ id: crypto.randomUUID(), nome: "", cpf: "", funcao: "", ativo: true, tipoRecebimento: "quinzena" })}><Plus /> Colaborador</Button>
     </>
   );
 
@@ -562,6 +562,7 @@ function ColabDialog({ colab, funcoes, onClose, onSave }: { colab: Colaborador |
   const [f, setF] = useState<Colaborador | null>(colab);
   useEffect(() => setF(colab), [colab]);
   if (!f) return null;
+  const tipoRecebimento = f.tipoRecebimento ?? "quinzena";
   const valido = (f.salario == null || (Number.isFinite(f.salario) && f.salario >= 0)) && f.nome.trim() && f.cpf.replace(/\D/g, "").length >= 9 && f.funcao.trim();
   return (
     <Dialog open={!!colab} onOpenChange={(o) => !o && onClose()}>
@@ -577,6 +578,17 @@ function ColabDialog({ colab, funcoes, onClose, onSave }: { colab: Colaborador |
             <Input list="funcoes" value={f.funcao} onChange={(e) => setF({ ...f, funcao: e.target.value })} />
             <datalist id="funcoes">{funcoes.map((x) => <option key={x} value={x} />)}</datalist>
           </label>
+          <label className="block text-sm">Tipo de recebimento
+            <select value={tipoRecebimento} onChange={(e) => setF({ ...f, tipoRecebimento: e.target.value as "quinzena" | "diaria" })} className="w-full h-9 rounded-md border bg-card px-3 text-sm">
+              <option value="quinzena">Quinzena</option>
+              <option value="diaria">Diária</option>
+            </select>
+          </label>
+          {tipoRecebimento === "diaria" && (
+            <label className="block text-sm">Valor da diária (R$)
+              <Input inputMode="decimal" placeholder="Ex: 150.00" value={f.valorDiaria ?? ""} onChange={(e) => { const v = e.target.value.replace(",", "."); setF({ ...f, valorDiaria: v.trim() === "" ? undefined : Number(v) }); }} />
+            </label>
+          )}
           <label className="block text-sm">Salário mensal próprio (R$)
             <Input inputMode="decimal" placeholder="Vazio = salário da função" value={f.salario ?? ""} onChange={(e) => { const v = e.target.value.replace(",", "."); setF({ ...f, salario: v.trim() === "" ? null : Number(v) }); }} />
             <span className="text-xs text-muted-foreground">Deixe vazio para usar o salário da função.</span>
@@ -584,7 +596,7 @@ function ColabDialog({ colab, funcoes, onClose, onSave }: { colab: Colaborador |
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>Cancelar</Button>
-          <Button disabled={!valido} onClick={() => onSave({ ...f, nome: f.nome.trim(), funcao: f.funcao.trim(), cpf: padCpf(f.cpf), chave_pix: f.chave_pix?.trim() || null })}>Salvar</Button>
+          <Button disabled={!valido} onClick={() => onSave({ ...f, nome: f.nome.trim(), funcao: f.funcao.trim(), cpf: padCpf(f.cpf), chave_pix: f.chave_pix?.trim() || null, tipoRecebimento, valorDiaria: tipoRecebimento === "diaria" ? f.valorDiaria : undefined })}>Salvar</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
