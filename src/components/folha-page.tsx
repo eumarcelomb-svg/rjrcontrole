@@ -103,7 +103,8 @@ export function FolhaPage({ cols, marcas, horas, jornada, pontos, salarios }: Pr
                         const fechamentoObj = ver ?? { id: "temp", data_pagamento: data, periodo_inicio: folha.inicio, periodo_fim: folha.fim, itens, total: folha.total, created_at: new Date().toISOString() };
                         const { criarPdfFolha, baixarPdfFolha } = await import("@/lib/folha-pdf");
                         const blob = await criarPdfFolha(fechamentoObj, i.colaborador_id);
-                        const nomeArquivo = `pagamento-rjr-${fechamentoObj.data_pagamento}-${i.nome.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zA-Z0-9]+/g, "-")}.pdf`;
+                        const nomeSanitizado = (i.nome || "colaborador").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zA-Z0-9]+/g, "-");
+                        const nomeArquivo = `pagamento-rjr-${fechamentoObj.data_pagamento}-${nomeSanitizado}.pdf`;
                         await baixarPdfFolha(blob, nomeArquivo);
                         toast.success(`Holerite de ${i.nome} gerado.`);
                       } catch (e) {
