@@ -70,7 +70,7 @@ export async function lerFrequenciaIntervalo(inicio: string, fim: string) {
 /** Um único INSERT é atômico e a chave única impede repetir o mesmo dia no pagamento. */
 export async function salvarAjustesFolhaLote(ajustes: AjusteFolha[]) {
   if (!ajustes.length) throw new Error("Nenhuma extra disponível para adicionar.");
-  const dados = ajustes.map((a) => { const { id: _id, ...d } = ajusteFolhaSchema.parse(a); return d; });
-  const { error } = await supabase.from("ajustes_extras_folha").insert(dados);
-  if (error) throw new Error("Não foi possível adicionar as extras. Busque novamente antes de tentar outra vez.");
+  for (const ajuste of ajustes) {
+    await salvarAjusteFolha(ajuste);
+  }
 }
