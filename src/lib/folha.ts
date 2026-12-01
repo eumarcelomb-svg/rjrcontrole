@@ -50,6 +50,12 @@ export function calcularFolha(dataPagamento: string, cols: Colaborador[], m: Mar
   const ajustesPagamento = ajustes.map((a) => ajusteFolhaSchema.parse(a)).filter((a) => a.data_pagamento === dataPagamento);
   const itens: ItemFolha[] = ordenarColaboradores(cols.filter((c) => c.ativo || ajustesPagamento.some((a) => a.colaborador_id === c.id))).map((c) => {
     const r = resumo(c.id, c.funcao, dias, m, h, j, p, s, c.salario);
+    if (c.tipoRecebimento === "diaria") {
+      const diasTrabalhados = r.p;
+      const valorDiaria = c.salario || 0;
+      const total = c.ativo ? diasTrabalhados * valorDiaria : 0;
+      return { colaborador_id: c.id, nome: c.nome, funcao: c.funcao, salario: valorDiaria, base: total, e50: 0, e100: 0, v50: 0, v100: 0, faltas: r.f, total, ajustes: [], extrasDias: [], valorHora: 0, pct50: 0, pct100: 0 };
+    }
     const base = c.ativo ? r.salario * PERCENTUAL_QUINZENA : 0;
     const ajustesColaborador = ajustesPagamento.filter((a) => a.colaborador_id === c.id);
     const e50 = r.e50 + ajustesColaborador.reduce((t, a) => t + a.horas50, 0);
