@@ -64,8 +64,14 @@ export function calcularFolha(dataPagamento: string, cols: Colaborador[], m: Mar
     const e100 = r.e100 + ajustesColaborador.reduce((t, a) => t + a.horas100, 0);
     const v50 = e50 * r.valorHora * (1 + s.pct50 / 100);
     const v100 = e100 * r.valorHora * (1 + s.pct100 / 100);
-    const valorSabado = vNormaisSabado + (dias.filter((d) => d.getDay() === 6).reduce((acc, d) => { const k = `${c.id}|${ymd(d.getFullYear(), d.getMonth() + 1, d.getDate())}`; return acc + calcDia(k, d, m, h, j, p).e; }, 0) * r.valorHora * (1 + s.pct50 / 100));
-    const extrasDias = [...r.extrasDias, ...ajustesColaborador.map(a => ({ data: a.periodo_inicio, horas: a.horas50 + a.horas100, pct: a.horas100 > 0 ? 100 : 50, valor: (a.horas50 * r.valorHora * (1 + s.pct50 / 100)) + (a.horas100 * r.valorHora * (1 + s.pct100 / 100)) }))].map((e) => ({ data: e.data, horas: e.horas, pct: e.pct, valor: e.valor }));
+    const sabadoExtrasDias = dias.filter((d) => d.getDay() === 6).map((d) => {
+      const k = `${c.id}|${ymd(d.getFullYear(), d.getMonth() + 1, d.getDate())}`;
+      const cd = calcDia(k, d, m, h, j, p);
+      return cd.e > 0 ? { data: ymd(d.getFullYear(), d.getMonth() + 1, d.getDate()), horas: cd.e, pct: s.pct50, valor: cd.e * r.valorHora * (1 + s.pct50 / 100) } : null;
+    }).filter(Boolean) as { data: string; horas: number; pct: number; valor: number }[];
+    const valorSabado = vNormaisSabado + sabadoExtrasDias.reduce((acc, e) => acc + e.valor, 0);
+    const extrasMapeadas = [...r.extrasDias, ...sabadoExtrasDias];
+    const extrasDias = [...extrasMapeadas, ...ajustesColaborador.map(a => ({ data: a.periodo_inicio, horas: a.horas50 + a.horas100, pct: a.horas100 > 0 ? 100 : 50, valor: (a.horas50 * r.valorHora * (1 + s.pct50 / 100)) + (a.horas100 * r.valorHora * (1 + s.pct100 / 100)) }))].map((e) => ({ data: e.data, horas: e.horas, pct: e.pct, valor: e.valor }));
     return { colaborador_id: c.id, nome: c.nome, funcao: c.funcao, salario: r.salario, base, e50, e100, v50, v100, faltas: r.f, horasSabado, total: base + v50 + v100 + valorSabado, ajustes: ajustesColaborador, extrasDias, valorHora: r.valorHora, pct50: s.pct50, pct100: s.pct100 };
   });
   return { inicio, fim, itens, total: itens.reduce((t, i) => t + i.total, 0) };
