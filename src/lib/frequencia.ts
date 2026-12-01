@@ -132,12 +132,11 @@ export const jornadaDia = (d: Date, j: Jornada) => { const f = fimDia(d, j); ret
 export const calcPonto = (p: Ponto | undefined, d: Date, j: Jornada): { h: number; e: number } | null => {
   if (!p || p.e === undefined || p.s === undefined || p.s <= p.e) return null;
   const fim = fimDia(d, j);
-  if (fim === null) { const h = Math.max(0, p.s - p.e - almoco(p.s - p.e)) / 60; return { h, e: h }; }
+  if (fim === null) { const h = Math.max(0, p.s - p.e - almoco(p.s - p.e)) / 60; return { h: 0, e: h }; }
   const w = d.getDay();
   if (w === 6) {
     const totalMin = Math.max(0, p.s - p.e - almoco(p.s - p.e));
-    const h = totalMin / 60;
-    const normalMin = Math.max(0, Math.min(12 * 60, p.s) - p.e);
+    const normalMin = Math.max(0, Math.min(12 * 60, p.s) - Math.min(12 * 60, p.e));
     const normalH = normalMin / 60;
     const extraMin = Math.max(0, p.s - Math.max(12 * 60, p.e));
     const e = extraMin / 60;
