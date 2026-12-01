@@ -167,11 +167,25 @@ export const calcDia = (k: string, d: Date, m: Marcas, h: Horas, j: Jornada, p: 
   const c = calcPonto(p[k], d, j);
   if (c) return c;
   const manual = h[k];
-  if (manual !== undefined) return { h: manual, e: Math.min(manual, Math.max(0, manual - jornadaDia(d, j))) };
+  if (manual !== undefined) {
+    const w = d.getDay();
+    if (w === 6) {
+      const normalMax = jornadaDia(d, j);
+      const hNorm = Math.min(manual, normalMax);
+      const hExt = Math.max(0, manual - normalMax);
+      return { h: hNorm, e: hExt };
+    }
+    return { h: manual, e: Math.min(manual, Math.max(0, manual - jornadaDia(d, j))) };
+  }
   if (m[k] !== "P") return { h: 0, e: 0 };
   const parcial = calcPonto(pontoPresumido(p[k], d, j), d, j);
   if (parcial) return parcial;
   const hp = horasPresenca(d, j);
+  const w = d.getDay();
+  if (w === 6) {
+    const normalMax = jornadaDia(d, j);
+    return { h: Math.min(hp, normalMax), e: Math.max(0, hp - normalMax) };
+  }
   return { h: hp, e: Math.max(0, hp - jornadaDia(d, j)) };
 };
 export const horasDia = (k: string, d: Date, m: Marcas, h: Horas, j: Jornada, p: Pontos = {}) => calcDia(k, d, m, h, j, p).h;
