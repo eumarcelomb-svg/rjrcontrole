@@ -19,8 +19,8 @@ export function buscarExtrasPeriodo(dataPagamento: string, inicio: string, fim: 
   const dias: Date[] = [];
   for (let d = new Date(`${inicio}T12:00:00`); iso(d) <= fim; d = addDays(d, 1)) dias.push(d);
   return ordenarColaboradores(cols).flatMap((c) => {
-    const r = resumo(c.id, c.funcao, dias, m, h, j, p, s, c.salario);
     if (c.recebeExtra === false) return [];
+    const r = resumo(c.id, c.funcao, dias, m, h, j, p, s, c.salario);
     const extras = r.extrasDias.map((e) => {
       const dentro = (a: string, b: string) => a <= e.data && e.data <= b;
       const incluidoAtual = c.ativo && dentro(periodo.inicio, periodo.fim);
