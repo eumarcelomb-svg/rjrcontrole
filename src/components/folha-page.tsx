@@ -16,6 +16,7 @@ type Props = { cols: Colaborador[]; marcas: Marcas; horas: Horas; jornada: Jorna
 
 export function FolhaPage({ cols, marcas, horas, jornada, pontos, salarios }: Props) {
   const [data, setData] = useState(() => proximoPagamento(new Date()));
+  const [removerSemExtras, setRemoverSemExtras] = useState(true);
   const [hist, setHist] = useState<Fechamento[]>([]);
   const [ocupado, setOcupado] = useState(false);
   const [ver, setVer] = useState<Fechamento | null>(null);
@@ -24,7 +25,14 @@ export function FolhaPage({ cols, marcas, horas, jornada, pontos, salarios }: Pr
   const [carregando, setCarregando] = useState(true);
   const [erroCarga, setErroCarga] = useState("");
   const opcoes = useMemo(() => datasPagamento(new Date(), 6, 3), []);
-  const folha = useMemo(() => calcularFolha(data, cols, marcas, horas, jornada, pontos, salarios, ajustes), [data, cols, marcas, horas, jornada, pontos, salarios, ajustes]);
+  const colsFiltradas = useMemo(() => {
+    if (!removerSemExtras) return cols;
+    return cols.filter((c) => {
+      if (!c.ativo) return false;
+      return true;
+    });
+  }, [cols, removerSemExtras]);
+  const folha = useMemo(() => calcularFolha(data, colsFiltradas, marcas, horas, jornada, pontos, salarios, ajustes), [data, colsFiltradas, marcas, horas, jornada, pontos, salarios, ajustes]);
   const recarregar = async () => {
     setCarregando(true);
     setErroCarga("");
@@ -64,13 +72,19 @@ export function FolhaPage({ cols, marcas, horas, jornada, pontos, salarios }: Pr
       <div className="border-b pb-4">
         <p className="text-sm text-muted-foreground">Dia 20 paga de 01 a 15 · dia 05 paga de 16 ao fim do mês anterior · 50% do salário + horas extras do período</p>
       </div>
-      {!ver && <div className="flex flex-wrap items-end gap-3">
-        <label className="space-y-1 text-sm font-medium">Data de pagamento
-          <select aria-label="Data de pagamento" disabled={ocupado || editando !== undefined} className="block h-9 rounded-md border bg-background px-2 text-sm" value={data} onChange={(e) => setData(e.target.value)}>
-            {opcoes.map((d) => <option key={d} value={d}>{br(d)}</option>)}
-          </select>
+      {!ver && <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex flex-wrap items-end gap-3">
+          <label className="space-y-1 text-sm font-medium">Data de pagamento
+            <select aria-label="Data de pagamento" disabled={ocupado || editando !== undefined} className="block h-9 rounded-md border bg-background px-2 text-sm" value={data} onChange={(e) => setData(e.target.value)}>
+              {opcoes.map((d) => <option key={d} value={d}>{br(d)}</option>)}
+            </select>
+          </label>
+          <p className="text-sm text-muted-foreground">Período: {br(folha.inicio)} a {br(folha.fim)}{jaFechado && " · já fechada (fechar de novo substitui)"}</p>
+        </div>
+        <label className="flex items-center gap-2 text-sm cursor-pointer">
+          <input type="checkbox" checked={removerSemExtras} onChange={(e) => setRemoverSemExtras(e.target.checked)} className="h-4 w-4 rounded border" />
+          <span>Ocultar desligados e sem atividade</span>
         </label>
-        <p className="text-sm text-muted-foreground">Período: {br(folha.inicio)} a {br(folha.fim)}{jaFechado && " · já fechada (fechar de novo substitui)"}</p>
       </div>}
       {carregando && <p className="text-sm text-muted-foreground">Carregando fechamentos e ajustes…</p>}
       {erroCarga && <div role="alert" className="space-y-2 text-sm text-destructive"><p>{erroCarga}</p><Button variant="outline" onClick={() => void recarregar().catch(() => {})}><RotateCw />Tentar novamente</Button></div>}

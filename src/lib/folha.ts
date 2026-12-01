@@ -49,7 +49,7 @@ export function calcularFolha(dataPagamento: string, cols: Colaborador[], m: Mar
     dias.push(dt);
   }
   const ajustesPagamento = ajustes.map((a) => ajusteFolhaSchema.parse(a)).filter((a) => a.data_pagamento === dataPagamento);
-  const itens: ItemFolha[] = ordenarColaboradores(cols.filter((c) => c.ativo || ajustesPagamento.some((a) => a.colaborador_id === c.id))).map((c) => {
+  const itensBrutos: ItemFolha[] = ordenarColaboradores(cols.filter((c) => c.ativo || ajustesPagamento.some((a) => a.colaborador_id === c.id))).map((c) => {
     const r = resumo(c.id, c.funcao, dias, m, h, j, p, s, c.salario);
     const horasSabado = dias.filter((d) => d.getDay() === 6).reduce((acc, d) => { const k = `${c.id}|${ymd(d.getFullYear(), d.getMonth() + 1, d.getDate())}`; return acc + calcDia(k, d, m, h, j, p).h; }, 0);
     const vNormaisSabado = dias.filter((d) => d.getDay() === 6).reduce((acc, d) => { const k = `${c.id}|${ymd(d.getFullYear(), d.getMonth() + 1, d.getDate())}`; return acc + calcDia(k, d, m, h, j, p).h * r.valorHora; }, 0);
@@ -81,6 +81,7 @@ export function calcularFolha(dataPagamento: string, cols: Colaborador[], m: Mar
     const extrasDias = [...extrasMapeadas, ...ajustesColaborador.map(a => ({ data: a.periodo_inicio, horas: a.horas50 + a.horas100, pct: a.horas100 > 0 ? 100 : 50, valor: (a.horas50 * r.valorHora * (1 + s.pct50 / 100)) + (a.horas100 * r.valorHora * (1 + s.pct100 / 100)) }))].map((e) => ({ data: e.data, horas: e.horas, pct: e.pct, valor: e.valor }));
     return { colaborador_id: c.id, nome: c.nome, funcao: c.funcao, salario: r.salario, base, e50, e100, v50, v100, faltas: r.f, horasSabado, total: base + v50 + v100 + valorSabado, ajustes: ajustesColaborador, extrasDias, sabadosDias, valorHora: r.valorHora, pct50: s.pct50, pct100: s.pct100 };
   });
+  const itens = itensBrutos.filter((i) => i.base > 0 || i.e50 > 0 || i.e100 > 0 || (i.horasSabado ?? 0) > 0 || (i.ajustes && i.ajustes.length > 0));
   return { inicio, fim, itens, total: itens.reduce((t, i) => t + i.total, 0) };
 }
 
