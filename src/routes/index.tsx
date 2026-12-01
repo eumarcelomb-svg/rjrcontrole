@@ -581,8 +581,8 @@ function ColabDialog({ colab, funcoes, onClose, onSave }: { colab: Colaborador |
             </div>
             <input
               type="checkbox"
-              checked={f.recebeExtra !== false}
-              onChange={(e) => setF({ ...f, recebeExtra: e.target.checked })}
+              checked={f.recebe_extra !== false}
+              onChange={(e) => setF({ ...f, recebe_extra: e.target.checked })}
               className="h-4 w-4 rounded border-input accent-primary"
             />
           </div>
@@ -608,7 +608,7 @@ function ColabDialog({ colab, funcoes, onClose, onSave }: { colab: Colaborador |
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>Cancelar</Button>
-          <Button disabled={!valido} onClick={() => onSave({ ...f, nome: f.nome.trim(), funcao: f.funcao.trim(), cpf: padCpf(f.cpf), chave_pix: f.chave_pix?.trim() || null, tipoRecebimento, valorDiaria: tipoRecebimento === "diaria" ? f.valorDiaria : undefined })}>Salvar</Button>
+          <Button disabled={!valido} onClick={() => onSave({ ...f, nome: f.nome.trim(), funcao: f.funcao.trim(), cpf: padCpf(f.cpf), chave_pix: f.chave_pix?.trim() || null, recebe_extra: f.recebe_extra ?? true, tipoRecebimento, valorDiaria: tipoRecebimento === "diaria" ? f.valorDiaria : undefined })}>Salvar</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

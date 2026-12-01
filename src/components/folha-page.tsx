@@ -92,7 +92,7 @@ export function FolhaPage({ cols, marcas, horas, jornada, pontos, salarios }: Pr
       {ver && <FolhaPdfActions key={`${ver.id}-${ver.created_at}`} fechamento={ver} />}
       <div className="overflow-x-auto">
         <table className="w-full min-w-[620px] text-sm">
-          <thead><tr className="border-b text-left text-xs text-muted-foreground"><th className="py-2">Colaborador</th><th className="text-right">50% salário</th><th className="text-right">Sábado</th><th className="text-right">Extras 50%</th><th className="text-right">Extras 100%</th><th className="text-right">Faltas</th><th className="text-right">Total</th></tr></thead>
+          <thead><tr className="border-b text-left text-xs text-muted-foreground"><th className="py-2">Colaborador</th><th className="text-right">50% salário</th><th className="text-right">Sábado</th><th className="text-right">Faltas</th><th className="text-right">Total</th></tr></thead>
           <tbody>{itens.map((i) => {
             const [gerandoIndiv, setGerandoIndiv] = useState(false);
             return <tr key={i.colaborador_id} className="border-b">
@@ -107,8 +107,6 @@ export function FolhaPage({ cols, marcas, horas, jornada, pontos, salarios }: Pr
                   </div>
                 )}
               </td>
-              <td className="text-right">{fmtH(i.e50)}<div className="text-xs text-muted-foreground">{fmtR(i.v50)}</div></td>
-              <td className="text-right">{fmtH(i.e100)}<div className="text-xs text-muted-foreground">{fmtR(i.v100)}</div></td>
               <td className="text-right">{i.faltas}</td>
               <td className="text-right font-semibold">
                 <div className="flex items-center justify-end gap-2">
