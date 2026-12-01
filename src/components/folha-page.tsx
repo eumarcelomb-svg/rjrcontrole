@@ -78,16 +78,17 @@ export function FolhaPage({ cols, marcas, horas, jornada, pontos, salarios }: Pr
       {ver && <FolhaPdfActions key={`${ver.id}-${ver.created_at}`} fechamento={ver} />}
       <div className="overflow-x-auto">
         <table className="w-full min-w-[620px] text-sm">
-          <thead><tr className="border-b text-left text-xs text-muted-foreground"><th className="py-2">Colaborador</th><th className="text-right">50% salário</th><th className="text-right">Extras 50%</th><th className="text-right">Extras 100%</th><th className="text-right">Faltas</th><th className="text-right">Total</th></tr></thead>
+          <thead><tr className="border-b text-left text-xs text-muted-foreground"><th className="py-2">Colaborador</th><th className="text-right">50% salário</th><th className="text-right">Sábado</th><th className="text-right">Extras 50%</th><th className="text-right">Extras 100%</th><th className="text-right">Faltas</th><th className="text-right">Total</th></tr></thead>
           <tbody>{itens.map((i) => <tr key={i.colaborador_id} className="border-b">
             <td className="py-2"><div className="font-medium">{i.nome}</div><div className="text-xs text-muted-foreground">{i.funcao}</div></td>
             <td className="text-right">{fmtR(i.base)}</td>
+            <td className="text-right">{fmtH(i.horasSabado ?? 0)}<div className="text-xs text-muted-foreground">{fmtR((i.horasSabado ?? 0) * (i.valorHora ?? 0))}</div></td>
             <td className="text-right">{fmtH(i.e50)}<div className="text-xs text-muted-foreground">{fmtR(i.v50)}</div></td>
             <td className="text-right">{fmtH(i.e100)}<div className="text-xs text-muted-foreground">{fmtR(i.v100)}</div></td>
             <td className="text-right">{i.faltas}</td>
             <td className="text-right font-semibold">{fmtR(i.total)}</td>
           </tr>)}</tbody>
-          <tfoot><tr><td className="py-2 font-semibold" colSpan={5}>Total da folha</td><td className="text-right font-bold">{fmtR(ver ? ver.total : folha.total)}</td></tr></tfoot>
+          <tfoot><tr><td className="py-2 font-semibold" colSpan={6}>Total da folha</td><td className="text-right font-bold">{fmtR(ver ? ver.total : folha.total)}</td></tr></tfoot>
         </table>
       </div>
       <p className="text-xs text-muted-foreground">Faltas são apenas informadas, sem desconto automático.</p>
