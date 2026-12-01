@@ -62,7 +62,7 @@ export function calcularFolha(dataPagamento: string, cols: Colaborador[], m: Mar
     const e100 = r.e100 + ajustesColaborador.reduce((t, a) => t + a.horas100, 0);
     const v50 = e50 * r.valorHora * (1 + s.pct50 / 100);
     const v100 = e100 * r.valorHora * (1 + s.pct100 / 100);
-    const extrasDias = r.extrasDias.map((e) => ({ data: e.data, horas: e.horas, pct: e.pct, valor: e.horas * r.valorHora * (1 + e.pct / 100) }));
+    const extrasDias = [...r.extrasDias, ...ajustesColaborador.map(a => ({ data: a.periodo_inicio, horas: a.horas50 + a.horas100, pct: a.horas100 > 0 ? 100 : 50, valor: (a.horas50 * r.valorHora * (1 + s.pct50 / 100)) + (a.horas100 * r.valorHora * (1 + s.pct100 / 100)) }))].map((e) => ({ data: e.data, horas: e.horas, pct: e.pct, valor: e.valor }));
     return { colaborador_id: c.id, nome: c.nome, funcao: c.funcao, salario: r.salario, base, e50, e100, v50, v100, faltas: r.f, total: base + v50 + v100, ajustes: ajustesColaborador, extrasDias, valorHora: r.valorHora, pct50: s.pct50, pct100: s.pct100 };
   });
   return { inicio, fim, itens, total: itens.reduce((t, i) => t + i.total, 0) };
