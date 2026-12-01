@@ -128,7 +128,7 @@ export const ehFeriado = (d: Date, j: Jornada) => j.feriados.includes(iso(d));
 export const fimDia = (d: Date, j: Jornada): number | null => {
   const w = d.getDay();
   if (w === 0 || ehFeriado(d, j)) return null;
-  if (w === 6) return null; // Sábado inteiro como extra para fins de cálculo de jornada normal
+  if (w === 6) return 12 * 60; // Sábado expediente normal até 12:00
   return w === 5 ? 16 * 60 : 17 * 60;
 };
 export const jornadaDia = (d: Date, j: Jornada) => { const f = fimDia(d, j); return f === null ? 0 : (f - INICIO - almoco(f - INICIO)) / 60; };
@@ -168,17 +168,18 @@ export const calcDia = (k: string, d: Date, m: Marcas, h: Horas, j: Jornada, p: 
   if (w === 6) {
     const pt = p[k];
     if (pt && pt.e !== undefined && pt.s !== undefined && pt.s > pt.e) {
-      const totalMin = Math.max(0, pt.s - pt.e - (pt.s - pt.e > LIMITE_ALMOCO ? ALMOCO : 0));
-      const ex = totalMin / 60;
-      return { h: 0, e: ex };
+      return calcPonto(pt, d, j) ?? { h: 0, e: 0 };
     }
     const manual = h[k];
     if (manual !== undefined) {
-      return { h: 0, e: manual };
+      const jornadaSabado = (12 * 60 - INICIO - almoco(12 * 60 - INICIO)) / 60;
+      const normal = Math.min(manual, jornadaSabado);
+      const extra = Math.max(0, manual - jornadaSabado);
+      return { h: normal, e: extra };
     }
     if (m[k] === "P") {
       const defMin = Math.max(0, 12 * 60 - INICIO - almoco(12 * 60 - INICIO));
-      return { h: 0, e: defMin / 60 };
+      return { h: defMin / 60, e: 0 };
     }
     return { h: 0, e: 0 };
   }
