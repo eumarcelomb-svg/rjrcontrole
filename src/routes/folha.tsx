@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
 import { queryOptions, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, RotateCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { FolhaPage } from "@/components/folha-page";
@@ -54,6 +54,10 @@ function FolhaError({ error, reset }: ErrorComponentProps) {
 
 function FechamentoFolha() {
   const { data } = useSuspenseQuery(folhaQuery);
+  const [tipoFolha, setTipoFolha] = useState<"quinzenal" | "diaria">("quinzenal");
+  const colsQuinzenal = useMemo(() => data.cols.filter((c) => c.tipoRecebimento !== "diaria"), [data.cols]);
+  const colsDiaria = useMemo(() => data.cols.filter((c) => c.tipoRecebimento === "diaria"), [data.cols]);
+
   return <div className="min-h-screen bg-background text-foreground">
     <header className="border-b bg-card">
       <div className="mx-auto flex max-w-[1600px] flex-wrap items-center gap-3 px-4 py-4 sm:px-6">
@@ -62,6 +66,20 @@ function FechamentoFolha() {
         <Button variant="outline" asChild><Link to="/"><ArrowLeft />Frequência</Link></Button>
       </div>
     </header>
-    <main className="mx-auto max-w-[1600px] px-4 py-6 sm:px-6"><FolhaPage {...data} /></main>
+    <main className="mx-auto max-w-[1600px] px-4 py-6 sm:px-6 space-y-6">
+      <div className="flex flex-wrap items-center gap-2 border-b pb-4">
+        <Button variant={tipoFolha === "quinzenal" ? "default" : "outline"} onClick={() => setTipoFolha("quinzenal")}>
+          Folha Quinzenal ({colsQuinzenal.length})
+        </Button>
+        <Button variant={tipoFolha === "diaria" ? "default" : "outline"} onClick={() => setTipoFolha("diaria")}>
+          Folha Diaristas ({colsDiaria.length})
+        </Button>
+      </div>
+      {tipoFolha === "quinzenal" ? (
+        <FolhaPage {...data} cols={colsQuinzenal} />
+      ) : (
+        <FolhaPage {...data} cols={colsDiaria} />
+      )}
+    </main>
   </div>;
 }
