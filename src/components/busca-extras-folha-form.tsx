@@ -11,8 +11,16 @@ type Props = { dataPagamento: string; cols: Colaborador[]; jornada: Jornada; sal
 const br = (s: string) => s.split("-").reverse().join("/");
 
 export function BuscaExtrasFolhaForm({ dataPagamento, cols, jornada, salarios, onSaved, onCancel }: Props) {
-  const [inicio, setInicio] = useState("2026-11-02");
-  const [fim, setFim] = useState("2026-11-08");
+  const [anoMes, setAnoMes] = useState(() => dataPagamento.slice(0, 7));
+  const [inicio, setInicio] = useState(() => {
+    const [a, m] = dataPagamento.split("-").map(Number);
+    return `${a}-${String(m).padStart(2, "0")}-01`;
+  });
+  const [fim, setFim] = useState(() => {
+    const [a, m] = dataPagamento.split("-").map(Number);
+    const ultimoDia = new Date(a, m, 0).getDate();
+    return `${a}-${String(m).padStart(2, "0")}-${String(ultimoDia).padStart(2, "0")}`;
+  });
   const [resultado, setResultado] = useState<ResultadoBuscaExtras | null>(null);
   const [ocupado, setOcupado] = useState(false);
   const [erro, setErro] = useState("");
@@ -20,6 +28,17 @@ export function BuscaExtrasFolhaForm({ dataPagamento, cols, jornada, salarios, o
   const incluidos = resultado?.filter((r) => r.ajustes.length).length ?? 0;
   const horas50 = resultado?.reduce((t, r) => t + r.horas50, 0) ?? 0;
   const horas100 = resultado?.reduce((t, r) => t + r.horas100, 0) ?? 0;
+  function alterarMes(mesStr: string) {
+    setAnoMes(mesStr);
+    const [a, m] = mesStr.split("-").map(Number);
+    if (Number.isFinite(a) && Number.isFinite(m)) {
+      const ultimoDia = new Date(a, m, 0).getDate();
+      setInicio(`${a}-${String(m).padStart(2, "0")}-01`);
+      setFim(`${a}-${String(m).padStart(2, "0")}-${String(ultimoDia).padStart(2, "0")}`);
+    }
+    setResultado(null);
+    setErro("");
+  }
   function alterar(a: string, b: string) { setInicio(a); setFim(b); setResultado(null); setErro(""); }
 
   async function buscar(e: React.FormEvent) {
@@ -50,14 +69,15 @@ export function BuscaExtrasFolhaForm({ dataPagamento, cols, jornada, salarios, o
   }
 
   return <form onSubmit={buscar} className="space-y-3 border-y py-3">
-    <h4 className="text-sm font-semibold">Buscar extras anteriores de todos os colaboradores</h4>
-    <div className="flex flex-wrap gap-2">
-      <Button type="button" size="sm" variant="outline" disabled={ocupado} onClick={() => alterar("2026-11-02", "2026-11-08")}>02/11 a 08/11/2026</Button>
-      <Button type="button" size="sm" variant="outline" disabled={ocupado} onClick={() => alterar("2026-11-09", "2026-11-15")}>09/11 a 15/11/2026</Button>
+    <h4 className="text-sm font-semibold">Buscar extras não pagas por mês</h4>
+    <div className="flex flex-wrap items-end gap-3">
+      <label className="min-w-0 space-y-1 text-sm font-medium">Mês de referência
+        <Input aria-label="Mês de referência" type="month" required value={anoMes} onChange={(e) => alterarMes(e.target.value)} disabled={ocupado} className="block h-9" />
+      </label>
     </div>
     <div className="grid grid-cols-2 gap-3">
-      <label className="min-w-0 space-y-1 text-sm">Início das extras<Input aria-label="Início das extras" type="date" required value={inicio} onChange={(e) => alterar(e.target.value, fim)} disabled={ocupado} /></label>
-      <label className="min-w-0 space-y-1 text-sm">Fim das extras<Input aria-label="Fim das extras" type="date" required value={fim} onChange={(e) => alterar(inicio, e.target.value)} disabled={ocupado} /></label>
+      <label className="min-w-0 space-y-1 text-sm">Início do período<Input aria-label="Início das extras" type="date" required value={inicio} onChange={(e) => alterar(e.target.value, fim)} disabled={ocupado} /></label>
+      <label className="min-w-0 space-y-1 text-sm">Fim do período<Input aria-label="Fim das extras" type="date" required value={fim} onChange={(e) => alterar(inicio, e.target.value)} disabled={ocupado} /></label>
     </div>
     <Button type="submit" variant="outline" disabled={ocupado}><Search />{ocupado ? "Aguarde…" : "Buscar extras"}</Button>
     {erro && <p role="alert" className="text-sm text-destructive">{erro}</p>}
