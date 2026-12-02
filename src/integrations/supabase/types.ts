@@ -28,6 +28,7 @@ export type Database = {
           periodo_inicio: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           colaborador_id: string
           colaborador_nome: string
@@ -68,6 +69,7 @@ export type Database = {
           salario: number | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           ativo?: boolean
           chave_pix?: string | null
@@ -100,6 +102,7 @@ export type Database = {
           pct50: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           divisor?: number
           id?: number
@@ -132,6 +135,7 @@ export type Database = {
           responsavel: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           assinatura_confirmada?: boolean
           ca?: string
@@ -169,17 +173,18 @@ export type Database = {
           created_at: string
           data_pagamento: string
           id: string
-          itens: Json
+          itens: NonNullable<Json>
           periodo_fim: string
           periodo_inicio: string
           total: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           data_pagamento: string
           id?: string
-          itens?: Json
+          itens?: NonNullable<Json>
           periodo_fim: string
           periodo_inicio: string
           total?: number
@@ -189,7 +194,7 @@ export type Database = {
           created_at?: string
           data_pagamento?: string
           id?: string
-          itens?: Json
+          itens?: NonNullable<Json>
           periodo_fim?: string
           periodo_inicio?: string
           total?: number
@@ -203,6 +208,7 @@ export type Database = {
           data: string
           descricao: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           data: string
@@ -227,6 +233,7 @@ export type Database = {
           status: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           colaborador_id: string
           created_at?: string
@@ -266,6 +273,7 @@ export type Database = {
           salario: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           funcao: string
