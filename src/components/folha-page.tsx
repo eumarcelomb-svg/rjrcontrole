@@ -106,7 +106,10 @@ export function FolhaPage({ cols, marcas, horas, jornada, pontos, salarios }: Pr
                   </div>
                 )}
               </td>
-              <td className="text-right">{i.faltas}</td>
+              <td className="text-right">
+                {i.faltas}
+                {(i.descontoFaltas ?? 0) > 0 && <div className="text-xs text-destructive">-{fmtR(i.descontoFaltas!)}</div>}
+              </td>
               <td className="text-right font-semibold">
                 <div className="flex items-center justify-end gap-2">
                   <span>{fmtR(i.total)}</span>
@@ -142,7 +145,7 @@ export function FolhaPage({ cols, marcas, horas, jornada, pontos, salarios }: Pr
           <tfoot><tr><td className="py-2 font-semibold" colSpan={6}>Total da folha</td><td className="text-right font-bold">{fmtR(ver ? ver.total : folha.total)}</td></tr></tfoot>
         </table>
       </div>
-      <p className="text-xs text-muted-foreground">Faltas são apenas informadas, sem desconto automático.</p>
+      <p className="text-xs text-muted-foreground">Faltas geram desconto proporcional automático na base quinzenal.</p>
       <section className="space-y-3 border-t pt-3">
         <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="text-sm font-semibold">Ajustes de extras anteriores</h3>{!ver && <Button size="sm" variant="outline" disabled={ocupado || carregando || !!erroCarga || editando !== undefined} onClick={() => setEditando(null)}><Plus />Adicionar extras anteriores</Button>}</div>
         {!ver && <p className="text-xs text-muted-foreground">Busque as extras nos registros do intervalo. Valores já incluídos na folha, em ajustes ou em fechamentos não serão adicionados novamente.</p>}

@@ -86,7 +86,7 @@ export async function criarPdfFolha(fechamento: Fechamento, colaboradorId?: stri
       : [["Horas de sábado", fmtH(i.horasSabado ?? 0), fmtR((i.horasSabado ?? 0) * (i.valorHora ?? 0))]];
     autoTable(doc, { ...comum, startY: y + funcao.length * 4 + 5,
       head: [["Descrição", "Horas / quantidade", "Valor"]],
-      body: [["Base salarial da quinzena", "", fmtR(i.base)], ...corpoSabados, ["Horas extras 50%", fmtH(i.e50), fmtR(i.v50)], ["Horas extras 100%", fmtH(i.e100), fmtR(i.v100)], ["Faltas (sem desconto automático)", String(i.faltas), "—"]],
+      body: [["Base salarial da quinzena", "", fmtR(i.base)], ...corpoSabados, ["Horas extras 50%", fmtH(i.e50), fmtR(i.v50)], ["Horas extras 100%", fmtH(i.e100), fmtR(i.v100)], ["Faltas", String(i.faltas), (i.descontoFaltas ?? 0) > 0 ? `- ${fmtR(i.descontoFaltas!)}` : "—"]],
       foot: [["Total a receber", "", fmtR(i.total)]], showFoot: "lastPage", columnStyles: { 2: { halign: "right" } },
     });
     let fim = (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY;

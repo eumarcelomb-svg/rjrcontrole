@@ -37,7 +37,7 @@ export function proximoPagamento(ref: Date): string {
 
 export type ExtraFolha = { data: string; horas: number; pct: number; valor: number };
 export type SabadoFolha = { data: string; horas: number; valor: number };
-export type ItemFolha = { colaborador_id: string; nome: string; funcao: string; salario: number; base: number; e50: number; e100: number; v50: number; v100: number; faltas: number; horasSabado?: number; total: number; ajustes?: AjusteFolha[]; extrasDias?: ExtraFolha[]; sabadosDias?: SabadoFolha[]; valorHora?: number; pct50?: number; pct100?: number; tipoRecebimento?: "quinzena" | "diaria" | null };
+export type ItemFolha = { colaborador_id: string; nome: string; funcao: string; salario: number; base: number; e50: number; e100: number; v50: number; v100: number; faltas: number; descontoFaltas?: number; horasSabado?: number; total: number; ajustes?: AjusteFolha[]; extrasDias?: ExtraFolha[]; sabadosDias?: SabadoFolha[]; valorHora?: number; pct50?: number; pct100?: number; tipoRecebimento?: "quinzena" | "diaria" | null };
 
 export function calcularFolha(dataPagamento: string, cols: Colaborador[], m: Marcas, h: Horas, j: Jornada, p: Pontos, s: Salarios, ajustes: AjusteFolha[] = []) {
   const { inicio, fim } = periodoPagamento(dataPagamento);
@@ -57,9 +57,14 @@ export function calcularFolha(dataPagamento: string, cols: Colaborador[], m: Mar
       const diasTrabalhados = r.p;
       const valorDiaria = c.salario || 0;
       const total = c.ativo ? diasTrabalhados * valorDiaria + horasSabado * (valorDiaria / 8) : 0;
-      return { colaborador_id: c.id, nome: c.nome, funcao: c.funcao, salario: valorDiaria, base: total, e50: 0, e100: 0, v50: 0, v100: 0, faltas: r.f, horasSabado, total, ajustes: [], extrasDias: [], valorHora: 0, pct50: 0, pct100: 0, tipoRecebimento: "diaria" };
+      return { colaborador_id: c.id, nome: c.nome, funcao: c.funcao, salario: valorDiaria, base: total, e50: 0, e100: 0, v50: 0, v100: 0, faltas: r.f, descontoFaltas: 0, horasSabado, total, ajustes: [], extrasDias: [], valorHora: 0, pct50: 0, pct100: 0, tipoRecebimento: "diaria" };
     }
-    const base = c.ativo ? r.salario * PERCENTUAL_QUINZENA : 0;
+    const baseBruta = c.ativo ? r.salario * PERCENTUAL_QUINZENA : 0;
+    // Desconto proporcional por falta na quinzena (salario mensal / 30 * faltas, ou base / total de dias úteis/quinzena proporcional)
+    // Cada quinzena corresponde a metade do salário mensal (aprox 15 dias). Desconto por falta = (salario / 30) * faltas ou (baseBruta / 15) * faltas.
+    const valorDiaSalario = r.salario > 0 ? r.salario / 30 : 0;
+    const descontoFaltas = c.ativo ? r.f * valorDiaSalario : 0;
+    const base = Math.max(0, baseBruta - descontoFaltas);
     const ajustesColaborador = c.ativo ? ajustesPagamento.filter((a) => a.colaborador_id === c.id) : [];
     const semExtra = !c.ativo || c.recebeExtra === false;
     const e50 = semExtra ? 0 : r.e50 + ajustesColaborador.reduce((t, a) => t + a.horas50, 0);
@@ -91,7 +96,7 @@ export function calcularFolha(dataPagamento: string, cols: Colaborador[], m: Mar
     });
     const extrasDias = semExtra ? [] : [...extrasMapeadas, ...extrasAjustesMapeados];
     const totalColaborador = semExtra ? base : (base + v50 + v100 + valorSabado);
-    return { colaborador_id: c.id, nome: c.nome, funcao: c.funcao, salario: r.salario, base, e50, e100, v50, v100, faltas: r.f, horasSabado, total: totalColaborador, ajustes: ajustesColaborador, extrasDias, sabadosDias, valorHora: r.valorHora, pct50: s.pct50, pct100: s.pct100, tipoRecebimento: c.tipoRecebimento ?? "quinzena" };
+    return { colaborador_id: c.id, nome: c.nome, funcao: c.funcao, salario: r.salario, base, e50, e100, v50, v100, faltas: r.f, descontoFaltas, horasSabado, total: totalColaborador, ajustes: ajustesColaborador, extrasDias, sabadosDias, valorHora: r.valorHora, pct50: s.pct50, pct100: s.pct100, tipoRecebimento: c.tipoRecebimento ?? "quinzena" };
   });
   const itens = itensBrutos.filter((i) => i.base > 0 || i.e50 > 0 || i.e100 > 0 || (i.horasSabado ?? 0) > 0 || (i.ajustes && i.ajustes.length > 0));
   return { inicio, fim, itens, total: itens.reduce((t, i) => t + i.total, 0) };
