@@ -66,6 +66,7 @@ export type Database = {
           funcao: string
           id: string
           nome: string
+          recebe_extra: boolean
           salario: number | null
           updated_at: string
         }
@@ -78,6 +79,7 @@ export type Database = {
           funcao: string
           id?: string
           nome: string
+          recebe_extra?: boolean
           salario?: number | null
           updated_at?: string
         }
@@ -89,6 +91,7 @@ export type Database = {
           funcao?: string
           id?: string
           nome?: string
+          recebe_extra?: boolean
           salario?: number | null
           updated_at?: string
         }
