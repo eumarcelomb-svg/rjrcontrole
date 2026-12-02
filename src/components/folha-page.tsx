@@ -89,11 +89,13 @@ export function FolhaPage({ cols, marcas, horas, jornada, pontos, salarios }: Pr
       {ver && <FolhaPdfActions key={`${ver.id}-${ver.created_at}`} fechamento={ver} />}
       <div className="overflow-x-auto">
         <table className="w-full min-w-[620px] text-sm">
-          <thead><tr className="border-b text-left text-xs text-muted-foreground"><th className="py-2">Colaborador</th><th className="text-right">Tipo / Base</th><th className="text-right">Sábado</th><th className="text-right">Faltas</th><th className="text-right">Total</th></tr></thead>
+          <thead><tr className="border-b text-left text-xs text-muted-foreground"><th className="py-2">Colaborador</th><th className="text-right">Recebimento</th><th className="text-right">Tipo / Base</th><th className="text-right">Sábado</th><th className="text-right">Faltas</th><th className="text-right">Total</th></tr></thead>
           <tbody>{itens.map((i) => {
             const [gerandoIndiv, setGerandoIndiv] = useState(false);
+            const tipoRec = i.tipoRecebimento === "diaria" ? "Diária" : "Quinzenal";
             return <tr key={i.colaborador_id} className="border-b">
               <td className="py-2"><div className="font-medium">{i.nome}</div><div className="text-xs text-muted-foreground">{i.funcao}</div></td>
+              <td className="text-right text-muted-foreground capitalize">{tipoRec}</td>
               <td className="text-right">{i.base != null ? fmtR(i.base) : "—"}</td>
               <td className="text-right">
                 {fmtH(i.horasSabado ?? 0)}

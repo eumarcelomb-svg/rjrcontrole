@@ -37,7 +37,7 @@ export function proximoPagamento(ref: Date): string {
 
 export type ExtraFolha = { data: string; horas: number; pct: number; valor: number };
 export type SabadoFolha = { data: string; horas: number; valor: number };
-export type ItemFolha = { colaborador_id: string; nome: string; funcao: string; salario: number; base: number; e50: number; e100: number; v50: number; v100: number; faltas: number; horasSabado?: number; total: number; ajustes?: AjusteFolha[]; extrasDias?: ExtraFolha[]; sabadosDias?: SabadoFolha[]; valorHora?: number; pct50?: number; pct100?: number };
+export type ItemFolha = { colaborador_id: string; nome: string; funcao: string; salario: number; base: number; e50: number; e100: number; v50: number; v100: number; faltas: number; horasSabado?: number; total: number; ajustes?: AjusteFolha[]; extrasDias?: ExtraFolha[]; sabadosDias?: SabadoFolha[]; valorHora?: number; pct50?: number; pct100?: number; tipoRecebimento?: "quinzena" | "diaria" | null };
 
 export function calcularFolha(dataPagamento: string, cols: Colaborador[], m: Marcas, h: Horas, j: Jornada, p: Pontos, s: Salarios, ajustes: AjusteFolha[] = []) {
   const { inicio, fim } = periodoPagamento(dataPagamento);
@@ -57,7 +57,7 @@ export function calcularFolha(dataPagamento: string, cols: Colaborador[], m: Mar
       const diasTrabalhados = r.p;
       const valorDiaria = c.salario || 0;
       const total = c.ativo ? diasTrabalhados * valorDiaria + horasSabado * (valorDiaria / 8) : 0;
-      return { colaborador_id: c.id, nome: c.nome, funcao: c.funcao, salario: valorDiaria, base: total, e50: 0, e100: 0, v50: 0, v100: 0, faltas: r.f, horasSabado, total, ajustes: [], extrasDias: [], valorHora: 0, pct50: 0, pct100: 0 };
+      return { colaborador_id: c.id, nome: c.nome, funcao: c.funcao, salario: valorDiaria, base: total, e50: 0, e100: 0, v50: 0, v100: 0, faltas: r.f, horasSabado, total, ajustes: [], extrasDias: [], valorHora: 0, pct50: 0, pct100: 0, tipoRecebimento: "diaria" };
     }
     const base = c.ativo ? r.salario * PERCENTUAL_QUINZENA : 0;
     const ajustesColaborador = c.ativo ? ajustesPagamento.filter((a) => a.colaborador_id === c.id) : [];
@@ -81,7 +81,7 @@ export function calcularFolha(dataPagamento: string, cols: Colaborador[], m: Mar
     const extrasMapeadas = [...r.extrasDias.map((e) => ({ data: e.data, horas: e.horas, pct: e.pct, valor: e.horas * r.valorHora * (1 + e.pct / 100) })), ...sabadoExtrasDias];
     const extrasDias = semExtra ? [] : [...extrasMapeadas, ...ajustesColaborador.map(a => ({ data: a.periodo_inicio, horas: a.horas50 + a.horas100, pct: a.horas100 > 0 ? 100 : 50, valor: (a.horas50 * r.valorHora * (1 + s.pct50 / 100)) + (a.horas100 * r.valorHora * (1 + s.pct100 / 100)) }))].map((e) => ({ data: e.data, horas: e.horas, pct: e.pct, valor: e.valor }));
     const totalColaborador = semExtra ? base : (base + v50 + v100 + valorSabado);
-    return { colaborador_id: c.id, nome: c.nome, funcao: c.funcao, salario: r.salario, base, e50, e100, v50, v100, faltas: r.f, horasSabado, total: totalColaborador, ajustes: ajustesColaborador, extrasDias, sabadosDias, valorHora: r.valorHora, pct50: s.pct50, pct100: s.pct100 };
+    return { colaborador_id: c.id, nome: c.nome, funcao: c.funcao, salario: r.salario, base, e50, e100, v50, v100, faltas: r.f, horasSabado, total: totalColaborador, ajustes: ajustesColaborador, extrasDias, sabadosDias, valorHora: r.valorHora, pct50: s.pct50, pct100: s.pct100, tipoRecebimento: c.tipoRecebimento ?? "quinzena" };
   });
   const itens = itensBrutos.filter((i) => i.base > 0 || i.e50 > 0 || i.e100 > 0 || (i.horasSabado ?? 0) > 0 || (i.ajustes && i.ajustes.length > 0));
   return { inicio, fim, itens, total: itens.reduce((t, i) => t + i.total, 0) };
