@@ -39,7 +39,7 @@ export type ExtraFolha = { data: string; horas: number; pct: number; valor: numb
 export type SabadoFolha = { data: string; horas: number; valor: number };
 export type TipoFolha = "quinzenal" | "diaria";
 export const colaboradoresDaFolha = (cols: Colaborador[], tipo: TipoFolha) => cols.filter((c) => (c.tipoRecebimento === "diaria") === (tipo === "diaria"));
-export type ItemFolha = { colaborador_id: string; nome: string; funcao: string; salario: number; base: number; e50: number; e100: number; v50: number; v100: number; faltas: number; descontoFaltas?: number; horasSabado?: number; total: number; ajustes?: AjusteFolha[]; extrasDias?: ExtraFolha[]; sabadosDias?: SabadoFolha[]; valorHora?: number; pct50?: number; pct100?: number; tipoRecebimento?: "quinzena" | "diaria" | null; diasTrabalhados?: number; valorDiaria?: number; diariasDias?: { data: string; valor: number }[] };
+export type ItemFolha = { colaborador_id: string; nome: string; funcao: string; salario: number; base: number; e50: number; e100: number; v50: number; v100: number; faltas: number; descontoFaltas?: number; horasSabado?: number; total: number; ajustes?: AjusteFolha[]; extrasDias?: ExtraFolha[]; sabadosDias?: SabadoFolha[]; valorHora?: number; pct50?: number; pct100?: number; tipoRecebimento?: "quinzena" | "diaria" | null; diasTrabalhados?: number; valorDiaria?: number; diariasDias?: { data: string; valor: number }[]; pago?: boolean; dataPagamentoRegistro?: string };
 
 export function calcularFolha(dataPagamento: string, cols: Colaborador[], m: Marcas, h: Horas, j: Jornada, p: Pontos, s: Salarios, ajustes: AjusteFolha[] = [], tipo: TipoFolha = "quinzenal") {
   const { inicio, fim } = periodoPagamento(dataPagamento);
