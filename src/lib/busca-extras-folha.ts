@@ -25,8 +25,7 @@ export function buscarExtrasPeriodo(dataPagamento: string, inicio: string, fim: 
       const dentro = (a: string, b: string) => a <= e.data && e.data <= b;
       const incluidoAtual = c.ativo && dentro(periodo.inicio, periodo.fim);
       const ajustado = ajustes.some((a) => a.colaborador_id === c.id && dentro(a.periodo_inicio, a.periodo_fim));
-      const fechado = fechamentos.some((f) => f.itens.some((i) => i.colaborador_id === c.id && (dentro(f.periodo_inicio, f.periodo_fim) || i.ajustes?.some((a) => dentro(a.periodo_inicio, a.periodo_fim)))));
-      const bloqueio = incluidoAtual ? "Já incluída nesta folha" : ajustado || fechado ? "Já contabilizada em ajuste ou fechamento" : "";
+      const bloqueio = incluidoAtual ? "Já incluída nesta folha" : ajustado ? "Já contabilizada em ajuste" : "";
       const ajuste = ajusteFolhaSchema.parse({ data_pagamento: dataPagamento, colaborador_id: c.id, colaborador_nome: c.nome, periodo_inicio: e.data, periodo_fim: e.data, horas50: e.domingoFeriado ? 0 : e.horas, horas100: e.domingoFeriado ? e.horas : 0, motivo: `Extras anteriores buscadas de ${inicio} a ${fim}` });
       return { ...e, bloqueio, ajuste };
     });

@@ -36,9 +36,9 @@ describe("busca coletiva de extras anteriores", () => {
     expect(busca("2026-12-05", ajustes).flatMap((r) => r.ajustes)).toEqual([]);
     expect(busca("2026-12-20", ajustes).flatMap((r) => r.ajustes)).toEqual([]);
   });
-  it("não adiciona extras cobertas por um fechamento salvo", () => {
+  it("permite buscar e adicionar extras mesmo que o período pertença a uma folha já fechada", () => {
     const r = busca("2026-12-05", [], [{ data_pagamento: "2026-11-20", periodo_inicio: "2026-11-01", periodo_fim: "2026-11-15", itens: cols.map((c) => ({ colaborador_id: c.id })) }]);
-    expect(r.flatMap((r) => r.ajustes)).toEqual([]);
+    expect(r.flatMap((x) => x.ajustes).length).toBeGreaterThan(0);
   });
   it("trata feriado como 100% e não busca dias fora do intervalo", () => {
     const r = buscarExtrasPeriodo("2026-12-05", "2026-11-02", "2026-11-02", cols, marcas, {}, { feriados: ["2026-11-02"] }, pontos, salarios, [], []);
