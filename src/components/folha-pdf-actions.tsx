@@ -5,15 +5,16 @@ import { Button } from "@/components/ui/button";
 import { baixarPdfFolha, criarPdfFolha, ordenarItensFolha } from "@/lib/folha-pdf";
 import type { Fechamento } from "@/lib/folha-nuvem";
 
-export function FolhaPdfActions({ fechamento }: { fechamento: Fechamento }) {
-  const [colaborador, setColaborador] = useState("");
+export function FolhaPdfActions({ fechamento, colaboradorIdInicial }: { fechamento: Fechamento; colaboradorIdInicial?: string }) {
+  const [colaborador, setColaborador] = useState(colaboradorIdInicial ?? "");
   const [pdf, setPdf] = useState<Blob | null>(null);
   const [ocupado, setOcupado] = useState(false);
   const itens = ordenarItensFolha(fechamento.itens);
-  async function gerar() {
+  async function gerar(targetId?: string) {
+    const id = targetId ?? colaborador;
     setOcupado(true); setPdf(null);
-    try { setPdf(await criarPdfFolha(fechamento, colaborador || undefined)); }
-    catch (e) { toast.error((e as Error).message || "Não foi possível gerar o PDF."); }
+    try { const res = await criarPdfFolha(fechamento, id || undefined); setPdf(res); return res; }
+    catch (e) { toast.error((e as Error).message || "Não foi possível gerar o PDF."); return null; }
     finally { setOcupado(false); }
   }
   const nome = itens.find((i) => i.colaborador_id === colaborador)?.nome ?? "";
@@ -27,7 +28,7 @@ export function FolhaPdfActions({ fechamento }: { fechamento: Fechamento }) {
     </label>
     <div className="flex flex-wrap items-center gap-2">
       {pdf ? <Button onClick={() => void baixarPdfFolha(pdf, arquivo).catch(() => toast.error("Não foi possível baixar o PDF."))}><Download />{colaborador ? "Baixar PDF individual" : "Baixar PDF da folha"}</Button>
-        : <Button disabled={ocupado || !itens.length} onClick={gerar}><FileText />{ocupado ? "Gerando PDF…" : colaborador ? "Gerar PDF individual" : "Gerar PDF da folha"}</Button>}
+        : <Button disabled={ocupado || !itens.length} onClick={() => void gerar()}><FileText />{ocupado ? "Gerando PDF…" : colaborador ? "Gerar PDF individual" : "Gerar PDF da folha"}</Button>}
       {pdf && <span role="status" className="text-sm text-muted-foreground">PDF pronto.</span>}
     </div>
   </section>;

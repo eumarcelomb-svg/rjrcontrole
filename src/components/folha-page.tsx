@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-import { Trash2, Plus, Pencil, RotateCw } from "lucide-react";
+import { Trash2, Plus, Pencil, RotateCw, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { fmtH, fmtR, type Colaborador, type Horas, type Jornada, type Marcas, type Pontos, type Salarios } from "@/lib/frequencia";
 import { calcularFolha, datasPagamento, proximoPagamento, type TipoFolha } from "@/lib/folha";
@@ -8,6 +8,7 @@ import { excluirAjusteFolha, listarAjustesFolha, excluirFechamento, listarFecham
 import type { AjusteFolha } from "@/lib/ajustes-folha";
 import { AjusteFolhaForm } from "@/components/ajuste-folha-form";
 import { FolhaPdfActions } from "@/components/folha-pdf-actions";
+import { criarPdfFolha, baixarPdfFolha } from "@/lib/folha-pdf";
 import { BuscaExtrasFolhaForm } from "@/components/busca-extras-folha-form";
 
 const br = (s: string) => s.split("-").reverse().join("/");
@@ -101,9 +102,26 @@ export function FolhaPage({ cols, marcas, horas, jornada, pontos, salarios, tipo
                   <h4 className="font-bold text-base">{i.nome}</h4>
                   <p className="text-xs text-muted-foreground">Função: {i.funcao} {i.tipoRecebimento === "diaria" ? "· Diarista" : "· Quinzenal"}</p>
                 </div>
-                <div className="text-right">
-                  <div className="text-xs text-muted-foreground">Total a receber</div>
-                  <div className="text-lg font-bold">{fmtR(i.total)}</div>
+                <div className="flex items-center gap-4">
+                  <div className="text-right">
+                    <div className="text-xs text-muted-foreground">Total a receber</div>
+                    <div className="text-lg font-bold">{fmtR(i.total)}</div>
+                  </div>
+                  <Button size="sm" variant="outline" onClick={async () => {
+                    const toastId = toast.loading(`Gerando PDF de ${i.nome}...`);
+                    try {
+                      const blob = await criarPdfFolha(ver, i.colaborador_id);
+                      const nomeArq = `pagamento-rjr-${ver.data_pagamento}-${i.nome.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zA-Z0-9]+/g, "-")}.pdf`;
+                      await baixarPdfFolha(blob, nomeArq);
+                      toast.dismiss(toastId);
+                      toast.success(`PDF de ${i.nome} baixado com sucesso!`);
+                    } catch (err) {
+                      toast.dismiss(toastId);
+                      toast.error((err as Error).message || "Erro ao baixar PDF individual.");
+                    }
+                  }}>
+                    <FileText className="h-4 w-4 mr-1" /> Baixar Holerite PDF
+                  </Button>
                 </div>
               </div>
               {i.tipoRecebimento === "diaria" ? (
@@ -146,7 +164,26 @@ export function FolhaPage({ cols, marcas, horas, jornada, pontos, salarios, tipo
                 {(i.descontoFaltas ?? 0) > 0 && <div className="text-xs text-destructive">-{fmtR(i.descontoFaltas ?? 0)}</div>}
               </td>
               <td className="text-right font-semibold">
-                {fmtR(i.total)}
+                <div className="flex items-center justify-end gap-2">
+                  {fmtR(i.total)}
+                  {ver && (
+                    <Button size="icon" variant="ghost" title={`Baixar PDF de ${i.nome}`} aria-label={`Baixar PDF de ${i.nome}`} onClick={async () => {
+                      const toastId = toast.loading(`Gerando PDF de ${i.nome}...`);
+                      try {
+                        const blob = await criarPdfFolha(ver, i.colaborador_id);
+                        const nomeArq = `pagamento-rjr-${ver.data_pagamento}-${i.nome.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zA-Z0-9]+/g, "-")}.pdf`;
+                        await baixarPdfFolha(blob, nomeArq);
+                        toast.dismiss(toastId);
+                        toast.success(`PDF de ${i.nome} baixado!`);
+                      } catch (err) {
+                        toast.dismiss(toastId);
+                        toast.error((err as Error).message || "Erro ao baixar PDF.");
+                      }
+                    }}>
+                      <FileText className="h-4 w-4" />
+                    </Button>
+                  )}
+                </div>
               </td>
             </tr>;
           })}</tbody>
