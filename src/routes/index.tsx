@@ -563,10 +563,10 @@ function ColabDialog({ colab, funcoes, onClose, onSave }: { colab: Colaborador |
   useEffect(() => setF(colab), [colab]);
   if (!f) return null;
   const tipoRecebimento = f.tipoRecebimento ?? "quinzena";
-  const valido = (f.salario == null || (Number.isFinite(f.salario) && f.salario >= 0)) && f.nome.trim() && f.cpf.replace(/\D/g, "").length >= 9 && f.funcao.trim();
+  const valido = (f.salario == null || (Number.isFinite(f.salario) && f.salario >= 0)) && (tipoRecebimento !== "diaria" || (f.valorDiaria != null && Number.isFinite(f.valorDiaria) && f.valorDiaria > 0)) && f.nome.trim() && f.cpf.replace(/\D/g, "").length >= 9 && f.funcao.trim();
   return (
     <Dialog open={!!colab} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent>
+      <DialogContent className="max-h-[90dvh] overflow-y-auto">
         <DialogHeader><DialogTitle>{f.nome ? "Editar colaborador" : "Novo colaborador"}</DialogTitle></DialogHeader>
         <div className="space-y-3">
           <label className="block text-sm">Nome<Input value={f.nome} onChange={(e) => setF({ ...f, nome: e.target.value })} /></label>

@@ -31,3 +31,4 @@
 - Explicit historical payroll recalculations use the shared attendance summary and saved rates/base, including daily imported corrections; preserve manual adjustments and never recalculate saved PDFs implicitly.
 - Keep meal control in a browser-only page with versioned, validated per-device daily aggregate records; calculate totals from manual quantities, never from attendance, and keep it separate from attendance backups to avoid altering payroll or personal data.
 - Meal exports share filtered meal totals, keep editable Excel formulas with cached results, and generate files before a separate download click to preserve mobile activation; regenerate when records or period change.
+- Persist receipt type/rate in cloud and backups; filter payroll by type and key closures by date/type to prevent replacement. Keep hooks outside row loops to avoid tab crashes; snapshot daily dates/rates for PDFs.

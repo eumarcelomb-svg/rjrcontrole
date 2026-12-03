@@ -5,6 +5,7 @@ import { ArrowLeft, RotateCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { FolhaPage } from "@/components/folha-page";
 import { carregar } from "@/lib/nuvem";
+import { colaboradoresDaFolha } from "@/lib/folha";
 import { reportLovableError } from "@/lib/lovable-error-reporting";
 import logo from "@/assets/rjr-logo.jpg.asset.json";
 
@@ -55,8 +56,8 @@ function FolhaError({ error, reset }: ErrorComponentProps) {
 function FechamentoFolha() {
   const { data } = useSuspenseQuery(folhaQuery);
   const [tipoFolha, setTipoFolha] = useState<"quinzenal" | "diaria">("quinzenal");
-  const colsQuinzenal = useMemo(() => data.cols.filter((c) => c.tipoRecebimento !== "diaria"), [data.cols]);
-  const colsDiaria = useMemo(() => data.cols.filter((c) => c.tipoRecebimento === "diaria"), [data.cols]);
+  const colsQuinzenal = useMemo(() => colaboradoresDaFolha(data.cols, "quinzenal"), [data.cols]);
+  const colsDiaria = useMemo(() => colaboradoresDaFolha(data.cols, "diaria"), [data.cols]);
 
   return <div className="min-h-screen bg-background text-foreground">
     <header className="border-b bg-card">
@@ -76,9 +77,9 @@ function FechamentoFolha() {
         </Button>
       </div>
       {tipoFolha === "quinzenal" ? (
-        <FolhaPage {...data} cols={colsQuinzenal} />
+        <FolhaPage key="quinzenal" {...data} cols={colsQuinzenal} tipoFolha="quinzenal" />
       ) : (
-        <FolhaPage {...data} cols={colsDiaria} />
+        <FolhaPage key="diaria" {...data} cols={colsDiaria} tipoFolha="diaria" />
       )}
     </main>
   </div>;

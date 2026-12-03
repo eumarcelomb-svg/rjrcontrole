@@ -13,11 +13,11 @@ const br = (s: string) => s.split("-").reverse().join("/");
 export function BuscaExtrasFolhaForm({ dataPagamento, cols, jornada, salarios, onSaved, onCancel }: Props) {
   const [anoMes, setAnoMes] = useState(() => dataPagamento.slice(0, 7));
   const [inicio, setInicio] = useState(() => {
-    const [a, m] = dataPagamento.split("-").map(Number);
+    const [a = 0, m = 1] = dataPagamento.split("-").map(Number);
     return `${a}-${String(m).padStart(2, "0")}-01`;
   });
   const [fim, setFim] = useState(() => {
-    const [a, m] = dataPagamento.split("-").map(Number);
+    const [a = 0, m = 1] = dataPagamento.split("-").map(Number);
     const ultimoDia = new Date(a, m, 0).getDate();
     return `${a}-${String(m).padStart(2, "0")}-${String(ultimoDia).padStart(2, "0")}`;
   });
@@ -31,7 +31,7 @@ export function BuscaExtrasFolhaForm({ dataPagamento, cols, jornada, salarios, o
   function alterarMes(mesStr: string) {
     setAnoMes(mesStr);
     const [a, m] = mesStr.split("-").map(Number);
-    if (Number.isFinite(a) && Number.isFinite(m)) {
+    if (a !== undefined && m !== undefined && Number.isFinite(a) && Number.isFinite(m)) {
       const ultimoDia = new Date(a, m, 0).getDate();
       setInicio(`${a}-${String(m).padStart(2, "0")}-01`);
       setFim(`${a}-${String(m).padStart(2, "0")}-${String(ultimoDia).padStart(2, "0")}`);

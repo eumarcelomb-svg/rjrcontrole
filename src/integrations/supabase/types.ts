@@ -68,7 +68,9 @@ export type Database = {
           nome: string
           recebe_extra: boolean
           salario: number | null
+          tipo_recebimento: string
           updated_at: string
+          valor_diaria: number | null
         }
         ComputedFields: never
         Insert: {
@@ -81,7 +83,9 @@ export type Database = {
           nome: string
           recebe_extra?: boolean
           salario?: number | null
+          tipo_recebimento?: string
           updated_at?: string
+          valor_diaria?: number | null
         }
         Update: {
           ativo?: boolean
@@ -93,7 +97,9 @@ export type Database = {
           nome?: string
           recebe_extra?: boolean
           salario?: number | null
+          tipo_recebimento?: string
           updated_at?: string
+          valor_diaria?: number | null
         }
         Relationships: []
       }
@@ -179,6 +185,7 @@ export type Database = {
           itens: NonNullable<Json>
           periodo_fim: string
           periodo_inicio: string
+          tipo_folha: string
           total: number
           updated_at: string
         }
@@ -190,6 +197,7 @@ export type Database = {
           itens?: NonNullable<Json>
           periodo_fim: string
           periodo_inicio: string
+          tipo_folha?: string
           total?: number
           updated_at?: string
         }
@@ -200,6 +208,7 @@ export type Database = {
           itens?: NonNullable<Json>
           periodo_fim?: string
           periodo_inicio?: string
+          tipo_folha?: string
           total?: number
           updated_at?: string
         }

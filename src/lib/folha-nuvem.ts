@@ -1,10 +1,10 @@
 import { supabase } from "@/integrations/supabase/client";
-import type { ItemFolha } from "./folha";
+import type { ItemFolha, TipoFolha } from "./folha";
 import { ajusteFolhaSchema, type AjusteFolha } from "./ajustes-folha";
 import { intervaloExtrasSchema } from "./busca-extras-folha";
 import type { Horas, Marcas, Pontos } from "./frequencia";
 
-export type Fechamento = { id: string; data_pagamento: string; periodo_inicio: string; periodo_fim: string; itens: ItemFolha[]; total: number; created_at: string };
+export type Fechamento = { id: string; data_pagamento: string; periodo_inicio: string; periodo_fim: string; itens: ItemFolha[]; total: number; created_at: string; tipo_folha?: TipoFolha };
 
 export async function listarFechamentos(): Promise<Fechamento[]> {
   const out: Fechamento[] = [];
@@ -17,8 +17,9 @@ export async function listarFechamentos(): Promise<Fechamento[]> {
   return out;
 }
 
-export async function salvarFechamento(f: { data_pagamento: string; periodo_inicio: string; periodo_fim: string; itens: ItemFolha[]; total: number }) {
-  const { error } = await supabase.from("fechamentos_folha").upsert({ ...f, itens: f.itens as never }, { onConflict: "data_pagamento" });
+export async function salvarFechamento(f: { data_pagamento: string; periodo_inicio: string; periodo_fim: string; itens: ItemFolha[]; total: number; tipo_folha: TipoFolha }) {
+  if (f.itens.some((i) => (i.tipoRecebimento === "diaria") !== (f.tipo_folha === "diaria"))) throw new Error("A folha contém colaboradores de outro tipo de recebimento.");
+  const { error } = await supabase.from("fechamentos_folha").upsert({ ...f, itens: f.itens as never }, { onConflict: "data_pagamento,tipo_folha" });
   if (error) throw new Error("Não foi possível salvar o fechamento.");
 }
 

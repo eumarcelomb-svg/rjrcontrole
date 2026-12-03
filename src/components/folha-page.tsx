@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-import { Trash2, Plus, Pencil, RotateCw, FileText } from "lucide-react";
+import { Trash2, Plus, Pencil, RotateCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { fmtH, fmtR, type Colaborador, type Horas, type Jornada, type Marcas, type Pontos, type Salarios } from "@/lib/frequencia";
-import { calcularFolha, datasPagamento, proximoPagamento } from "@/lib/folha";
+import { calcularFolha, datasPagamento, proximoPagamento, type TipoFolha } from "@/lib/folha";
 import { excluirAjusteFolha, listarAjustesFolha, excluirFechamento, listarFechamentos, salvarFechamento, type Fechamento } from "@/lib/folha-nuvem";
 import type { AjusteFolha } from "@/lib/ajustes-folha";
 import { AjusteFolhaForm } from "@/components/ajuste-folha-form";
@@ -12,9 +12,10 @@ import { BuscaExtrasFolhaForm } from "@/components/busca-extras-folha-form";
 
 const br = (s: string) => s.split("-").reverse().join("/");
 
-type Props = { cols: Colaborador[]; marcas: Marcas; horas: Horas; jornada: Jornada; pontos: Pontos; salarios: Salarios };
+type Props = { cols: Colaborador[]; marcas: Marcas; horas: Horas; jornada: Jornada; pontos: Pontos; salarios: Salarios; tipoFolha: TipoFolha };
 
-export function FolhaPage({ cols, marcas, horas, jornada, pontos, salarios }: Props) {
+export function FolhaPage({ cols, marcas, horas, jornada, pontos, salarios, tipoFolha }: Props) {
+  const diaria = tipoFolha === "diaria";
   const [data, setData] = useState(() => proximoPagamento(new Date()));
   const [removerSemExtras, setRemoverSemExtras] = useState(true);
   const [hist, setHist] = useState<Fechamento[]>([]);
@@ -29,13 +30,13 @@ export function FolhaPage({ cols, marcas, horas, jornada, pontos, salarios }: Pr
     if (!removerSemExtras) return cols;
     return cols.filter((c) => c.ativo);
   }, [cols, removerSemExtras]);
-  const folha = useMemo(() => calcularFolha(data, colsFiltradas, marcas, horas, jornada, pontos, salarios, ajustes), [data, colsFiltradas, marcas, horas, jornada, pontos, salarios, ajustes]);
+  const folha = useMemo(() => calcularFolha(data, colsFiltradas, marcas, horas, jornada, pontos, salarios, ajustes, tipoFolha), [data, colsFiltradas, marcas, horas, jornada, pontos, salarios, ajustes, tipoFolha]);
   const recarregar = async () => {
     setCarregando(true);
     setErroCarga("");
     try {
       const [h, a] = await Promise.all([listarFechamentos(), listarAjustesFolha()]);
-      setHist(h); setAjustes(a);
+      setHist(h.filter((f) => (f.tipo_folha ?? "quinzenal") === tipoFolha)); setAjustes(a.filter((a) => cols.some((c) => c.id === a.colaborador_id)));
     } catch (e) { setErroCarga((e as Error).message); throw e; }
     finally { setCarregando(false); }
   };
@@ -48,7 +49,7 @@ export function FolhaPage({ cols, marcas, horas, jornada, pontos, salarios }: Pr
     if (carregando || erroCarga || editando !== undefined) return;
     setOcupado(true);
     try {
-      await salvarFechamento({ data_pagamento: data, periodo_inicio: folha.inicio, periodo_fim: folha.fim, itens: folha.itens, total: folha.total });
+      await salvarFechamento({ data_pagamento: data, periodo_inicio: folha.inicio, periodo_fim: folha.fim, itens: folha.itens, total: folha.total, tipo_folha: tipoFolha });
       toast.success(`Folha de ${br(data)} fechada.`);
       await recarregar();
     } catch (e) { toast.error((e as Error).message); } finally { setOcupado(false); }
@@ -67,7 +68,7 @@ export function FolhaPage({ cols, marcas, horas, jornada, pontos, salarios }: Pr
 
   return <div className="space-y-6">
       <div className="border-b pb-4">
-        <p className="text-sm text-muted-foreground">Dia 20 paga de 01 a 15 · dia 05 paga de 16 ao fim do mês anterior · 50% do salário + horas extras do período</p>
+        <p className="text-sm text-muted-foreground">{diaria ? "Diárias dos dias trabalhados no período · sábado trabalhado conta como uma diária inteira" : "Dia 20 paga de 01 a 15 · dia 05 paga de 16 ao fim do mês anterior · 50% do salário + horas extras do período"}</p>
       </div>
       {!ver && <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-wrap items-end gap-3">
@@ -89,64 +90,36 @@ export function FolhaPage({ cols, marcas, horas, jornada, pontos, salarios }: Pr
       {ver && <FolhaPdfActions key={`${ver.id}-${ver.created_at}`} fechamento={ver} />}
       <div className="overflow-x-auto">
         <table className="w-full min-w-[620px] text-sm">
-          <thead><tr className="border-b text-left text-xs text-muted-foreground"><th className="py-2">Colaborador</th><th className="text-right">Recebimento</th><th className="text-right">Tipo / Base</th><th className="text-right">Sábado</th><th className="text-right">Faltas</th><th className="text-right">Total</th></tr></thead>
+          <thead><tr className="border-b text-left text-xs text-muted-foreground"><th className="py-2">Colaborador</th><th className="text-right">{diaria ? "Dias trabalhados" : "Recebimento"}</th><th className="text-right">{diaria ? "Valor da diária" : "Tipo / Base"}</th><th className="text-right">{diaria ? "Datas trabalhadas" : "Sábado"}</th><th className="text-right">Faltas</th><th className="text-right">Total</th></tr></thead>
           <tbody>{itens.map((i) => {
-            const [gerandoIndiv, setGerandoIndiv] = useState(false);
             const tipoRec = i.tipoRecebimento === "diaria" ? "Diária" : "Quinzenal";
             return <tr key={i.colaborador_id} className="border-b">
               <td className="py-2"><div className="font-medium">{i.nome}</div><div className="text-xs text-muted-foreground">{i.funcao}</div></td>
-              <td className="text-right text-muted-foreground capitalize">{tipoRec}</td>
-              <td className="text-right">{i.base != null ? fmtR(i.base) : "—"}</td>
+              <td className="text-right text-muted-foreground capitalize">{diaria ? i.diasTrabalhados ?? "—" : tipoRec}</td>
+              <td className="text-right">{fmtR(diaria ? i.valorDiaria ?? 0 : i.base)}</td>
               <td className="text-right">
-                {fmtH(i.horasSabado ?? 0)}
-                <div className="text-xs text-muted-foreground">{fmtR((i.horasSabado ?? 0) * (i.valorHora ?? 0))}</div>
-                {i.sabadosDias && i.sabadosDias.length > 0 && (
-                  <div className="mt-0.5 text-[10px] text-muted-foreground">
-                    {i.sabadosDias.map((s) => `${br(s.data)} (${fmtH(s.horas)})`).join(", ")}
-                  </div>
-                )}
+                {diaria ? <div className="max-w-64 ml-auto text-xs text-muted-foreground">{i.diariasDias?.map((d) => br(d.data)).join(", ") || "—"}</div> : <>
+                  {fmtH(i.horasSabado ?? 0)}
+                  <div className="text-xs text-muted-foreground">{fmtR((i.horasSabado ?? 0) * (i.valorHora ?? 0))}</div>
+                  {i.sabadosDias && i.sabadosDias.length > 0 && <div className="mt-0.5 text-[10px] text-muted-foreground">{i.sabadosDias.map((s) => `${br(s.data)} (${fmtH(s.horas)})`).join(", ")}</div>}
+                </>}
               </td>
               <td className="text-right">
                 {i.faltas}
-                {(i.descontoFaltas ?? 0) > 0 && <div className="text-xs text-destructive">-{fmtR(i.descontoFaltas!)}</div>}
+                {(i.descontoFaltas ?? 0) > 0 && <div className="text-xs text-destructive">-{fmtR(i.descontoFaltas ?? 0)}</div>}
               </td>
               <td className="text-right font-semibold">
-                <div className="flex items-center justify-end gap-2">
-                  <span>{fmtR(i.total)}</span>
-                  <Button
-                    size="icon"
-                    variant="ghost"
-                    title="Baixar holerite individual em PDF"
-                    aria-label={`Baixar holerite de ${i.nome}`}
-                    disabled={gerandoIndiv}
-                    onClick={async () => {
-                      setGerandoIndiv(true);
-                      try {
-                        const fechamentoObj = ver ?? { id: "temp", data_pagamento: data, periodo_inicio: folha.inicio, periodo_fim: folha.fim, itens, total: folha.total, created_at: new Date().toISOString() };
-                        const { criarPdfFolha, baixarPdfFolha } = await import("@/lib/folha-pdf");
-                        const blob = await criarPdfFolha(fechamentoObj, i.colaborador_id);
-                        const nomeSanitizado = (i.nome || "colaborador").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zA-Z0-9]+/g, "-");
-                        const nomeArquivo = `pagamento-rjr-${fechamentoObj.data_pagamento}-${nomeSanitizado}.pdf`;
-                        await baixarPdfFolha(blob, nomeArquivo);
-                        toast.success(`Holerite de ${i.nome} gerado.`);
-                      } catch (e) {
-                        toast.error((e as Error).message || "Erro ao gerar holerite.");
-                      } finally {
-                        setGerandoIndiv(false);
-                      }
-                    }}
-                  >
-                    <FileText className="h-4 w-4" />
-                  </Button>
-                </div>
+                {fmtR(i.total)}
               </td>
             </tr>;
           })}</tbody>
-          <tfoot><tr><td className="py-2 font-semibold" colSpan={6}>Total da folha</td><td className="text-right font-bold">{fmtR(ver ? ver.total : folha.total)}</td></tr></tfoot>
+          <tfoot><tr><td className="py-2 font-semibold" colSpan={5}>Total da folha</td><td className="text-right font-bold">{fmtR(ver ? ver.total : folha.total)}</td></tr></tfoot>
         </table>
       </div>
-      <p className="text-xs text-muted-foreground">Faltas geram desconto proporcional automático na base quinzenal.</p>
-      <section className="space-y-3 border-t pt-3">
+      {!diaria && <p className="text-xs text-muted-foreground">Faltas geram desconto proporcional automático na base quinzenal.</p>}
+      {diaria && !itens.length && <p className="text-sm text-muted-foreground">Nenhuma diária a pagar neste período.</p>}
+      {diaria && cols.some((c) => c.ativo && !(c.valorDiaria && c.valorDiaria > 0)) && <p role="alert" className="text-sm text-destructive">Informe o valor da diária no cadastro dos diaristas para calcular seus pagamentos.</p>}
+      {!diaria && <section className="space-y-3 border-t pt-3">
         <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="text-sm font-semibold">Ajustes de extras anteriores</h3>{!ver && <Button size="sm" variant="outline" disabled={ocupado || carregando || !!erroCarga || editando !== undefined} onClick={() => setEditando(null)}><Plus />Adicionar extras anteriores</Button>}</div>
         {!ver && <p className="text-xs text-muted-foreground">Busque as extras nos registros do intervalo. Valores já incluídos na folha, em ajustes ou em fechamentos não serão adicionados novamente.</p>}
         {!ver && jaFechado && <p className="text-xs text-muted-foreground">Os ajustes serão incluídos no fechamento salvo ao fechar novamente.</p>}
@@ -157,7 +130,7 @@ export function FolhaPage({ cols, marcas, horas, jornada, pontos, salarios }: Pr
           <div className="min-w-0 flex-1"><div className="font-medium">{a.colaborador_nome}</div><div>{br(a.periodo_inicio)} a {br(a.periodo_fim)}</div><div>50%: {fmtH(a.horas50)} · 100%: {fmtH(a.horas100)}</div><p className="break-words text-xs text-muted-foreground">{a.motivo}</p></div>
           {!ver && <><Button size="icon" variant="ghost" title="Editar ajuste" aria-label={`Editar ajuste de ${a.colaborador_nome}`} disabled={ocupado || editando !== undefined} onClick={() => setEditando(a)}><Pencil /></Button><Button size="icon" variant="ghost" title="Excluir ajuste" aria-label={`Excluir ajuste de ${a.colaborador_nome}`} disabled={ocupado || editando !== undefined} onClick={() => removerAjuste(a)}><Trash2 /></Button></>}
         </div>)}
-      </section>
+      </section>}
       {!ver && <div className="flex justify-end border-t pt-4"><Button disabled={ocupado || carregando || !!erroCarga || editando !== undefined || folha.itens.length === 0} onClick={fechar}>{jaFechado ? "Fechar novamente" : "Fechar folha"}</Button></div>}
       <div className="space-y-2 border-t pt-3">
         <h3 className="text-sm font-semibold">Folhas fechadas</h3>

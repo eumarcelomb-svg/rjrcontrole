@@ -1,4 +1,5 @@
-- [ ] Corrigir gravação do recebimento e valor da diária, separar cálculos e fechamentos quinzenais/diaristas e verificar salvamento e leitura.
+- [x] Corrigir gravação do recebimento e valor da diária, separar cálculos e fechamentos quinzenais/diaristas e verificar salvamento e leitura.
+- [x] Contar uma diária inteira por sábado trabalhado, sem duplicar o pagamento.
 - [x] Disponibilizar Desligar/Readmitir no celular e destacar/manter visível o dia atual na semana; verificar gravação e navegação.
 - [x] Exportar histórico de refeições em Excel e PDF com quantidades e totais do período; verificar filtros, cálculos e downloads.
 - [x] Criar página de refeições com quantidades diárias manuais, café a R$11 e almoço a R$20; verificar gravação, edição e totais no computador e celular.

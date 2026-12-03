@@ -38,7 +38,8 @@ export async function criarPdfFolha(fechamento: Fechamento, colaboradorId?: stri
   const doc = new jsPDF({ orientation: individual ? "portrait" : "landscape", unit: "mm", format: "a4" });
   const largura = doc.internal.pageSize.getWidth();
   const altura = doc.internal.pageSize.getHeight();
-  const titulo = individual ? "DEMONSTRATIVO INDIVIDUAL DE PAGAMENTO" : "FOLHA DE PAGAMENTO FECHADA";
+  const diaria = fechamento.tipo_folha === "diaria";
+  const titulo = individual ? "DEMONSTRATIVO INDIVIDUAL DE PAGAMENTO" : diaria ? "FOLHA DE PAGAMENTO DE DIÁRIAS" : "FOLHA DE PAGAMENTO FECHADA";
   const cabecalho = () => {
     doc.setFont("helvetica", "bold"); doc.setFontSize(14); doc.text("RJR CONSTRUÇÃO NAVAL", 14, 17);
     doc.setFontSize(11); doc.text(titulo, 14, 25);
@@ -56,8 +57,8 @@ export async function criarPdfFolha(fechamento: Fechamento, colaboradorId?: stri
   };
   if (!individual) {
     autoTable(doc, { ...comum, startY: 41,
-      head: [["Colaborador / função", "Base salarial", "Extras 50%", "Extras 100%", "Faltas", "Total a receber"]],
-      body: itens.map((i) => [`${i.nome}\n${i.funcao}`, fmtR(i.base), `${fmtH(i.e50)}\n${fmtR(i.v50)}`, `${fmtH(i.e100)}\n${fmtR(i.v100)}`, String(i.faltas), fmtR(i.total)]),
+      head: [diaria ? ["Colaborador / função", "Valor da diária", "Dias trabalhados", "Datas trabalhadas", "Faltas", "Total a receber"] : ["Colaborador / função", "Base salarial", "Extras 50%", "Extras 100%", "Faltas", "Total a receber"]],
+      body: itens.map((i) => diaria ? [`${i.nome}\n${i.funcao}`, fmtR(i.valorDiaria ?? 0), String(i.diasTrabalhados ?? 0), (i.diariasDias ?? []).map((d) => br(d.data)).join(", "), String(i.faltas), fmtR(i.total)] : [`${i.nome}\n${i.funcao}`, fmtR(i.base), `${fmtH(i.e50)}\n${fmtR(i.v50)}`, `${fmtH(i.e100)}\n${fmtR(i.v100)}`, String(i.faltas), fmtR(i.total)]),
       foot: [[`${itens.length} colaboradores · Total da folha`, "", "", "", "", fmtR(Number(fechamento.total))]],
       showFoot: "lastPage", columnStyles: { 0: { cellWidth: 93 }, 1: { halign: "right" }, 2: { halign: "right" }, 3: { halign: "right" }, 4: { halign: "center" }, 5: { halign: "right" } },
     });
@@ -81,12 +82,21 @@ export async function criarPdfFolha(fechamento: Fechamento, colaboradorId?: stri
     doc.setFont("helvetica", "normal"); doc.setFontSize(9);
     const funcao = doc.splitTextToSize(`Função: ${i.funcao}`, largura - 28) as string[];
     doc.text(funcao, 14, y);
+    if (i.tipoRecebimento === "diaria") {
+      autoTable(doc, { ...comum, startY: y + funcao.length * 4 + 5,
+        head: [["Data trabalhada", "Quantidade", "Valor da diária"]],
+        body: (i.diariasDias ?? []).map((d) => [br(d.data), "1 diária", fmtR(d.valor)]),
+        foot: [["Total a receber", String(i.diasTrabalhados ?? 0), fmtR(i.total)]], showFoot: "lastPage",
+        columnStyles: { 2: { halign: "right" } },
+      });
+      continue;
+    }
     const corpoSabados = i.sabadosDias && i.sabadosDias.length > 0
       ? i.sabadosDias.map((s) => [`Sábado em ${br(s.data)}`, fmtH(s.horas), fmtR(s.valor)])
       : [["Horas de sábado", fmtH(i.horasSabado ?? 0), fmtR((i.horasSabado ?? 0) * (i.valorHora ?? 0))]];
     autoTable(doc, { ...comum, startY: y + funcao.length * 4 + 5,
       head: [["Descrição", "Horas / quantidade", "Valor"]],
-      body: [["Base salarial da quinzena", "", fmtR(i.base)], ...corpoSabados, ["Horas extras 50%", fmtH(i.e50), fmtR(i.v50)], ["Horas extras 100%", fmtH(i.e100), fmtR(i.v100)], ["Faltas", String(i.faltas), (i.descontoFaltas ?? 0) > 0 ? `- ${fmtR(i.descontoFaltas!)}` : "—"]],
+      body: [["Base salarial da quinzena", "", fmtR(i.base)], ...corpoSabados, ["Horas extras 50%", fmtH(i.e50), fmtR(i.v50)], ["Horas extras 100%", fmtH(i.e100), fmtR(i.v100)], ["Faltas", String(i.faltas), (i.descontoFaltas ?? 0) > 0 ? `- ${fmtR(i.descontoFaltas ?? 0)}` : "—"]],
       foot: [["Total a receber", "", fmtR(i.total)]], showFoot: "lastPage", columnStyles: { 2: { halign: "right" } },
     });
     let fim = (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY;

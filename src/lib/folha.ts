@@ -1,4 +1,4 @@
-import { addDays, calcDia, ordenarColaboradores, resumo, type Colaborador, type Horas, type Jornada, type Marcas, type Pontos, type Salarios } from "./frequencia";
+import { addDays, calcDia, iso, ordenarColaboradores, resumo, type Colaborador, type Horas, type Jornada, type Marcas, type Pontos, type Salarios } from "./frequencia";
 import { ajusteFolhaSchema, type AjusteFolha } from "./ajustes-folha";
 
 // Pagamentos quinzenais: dia 20 paga 1–15 do mês; dia 05 paga 16–fim do mês anterior.
@@ -37,9 +37,11 @@ export function proximoPagamento(ref: Date): string {
 
 export type ExtraFolha = { data: string; horas: number; pct: number; valor: number };
 export type SabadoFolha = { data: string; horas: number; valor: number };
-export type ItemFolha = { colaborador_id: string; nome: string; funcao: string; salario: number; base: number; e50: number; e100: number; v50: number; v100: number; faltas: number; descontoFaltas?: number; horasSabado?: number; total: number; ajustes?: AjusteFolha[]; extrasDias?: ExtraFolha[]; sabadosDias?: SabadoFolha[]; valorHora?: number; pct50?: number; pct100?: number; tipoRecebimento?: "quinzena" | "diaria" | null };
+export type TipoFolha = "quinzenal" | "diaria";
+export const colaboradoresDaFolha = (cols: Colaborador[], tipo: TipoFolha) => cols.filter((c) => (c.tipoRecebimento === "diaria") === (tipo === "diaria"));
+export type ItemFolha = { colaborador_id: string; nome: string; funcao: string; salario: number; base: number; e50: number; e100: number; v50: number; v100: number; faltas: number; descontoFaltas?: number; horasSabado?: number; total: number; ajustes?: AjusteFolha[]; extrasDias?: ExtraFolha[]; sabadosDias?: SabadoFolha[]; valorHora?: number; pct50?: number; pct100?: number; tipoRecebimento?: "quinzena" | "diaria" | null; diasTrabalhados?: number; valorDiaria?: number; diariasDias?: { data: string; valor: number }[] };
 
-export function calcularFolha(dataPagamento: string, cols: Colaborador[], m: Marcas, h: Horas, j: Jornada, p: Pontos, s: Salarios, ajustes: AjusteFolha[] = []) {
+export function calcularFolha(dataPagamento: string, cols: Colaborador[], m: Marcas, h: Horas, j: Jornada, p: Pontos, s: Salarios, ajustes: AjusteFolha[] = [], tipo: TipoFolha = "quinzenal") {
   const { inicio, fim } = periodoPagamento(dataPagamento);
   const dias: Date[] = [];
   const [a = 0, mm = 1, d = 1] = inicio.split("-").map(Number);
@@ -49,15 +51,21 @@ export function calcularFolha(dataPagamento: string, cols: Colaborador[], m: Mar
     dias.push(dt);
   }
   const ajustesPagamento = ajustes.map((a) => ajusteFolhaSchema.parse(a)).filter((a) => a.data_pagamento === dataPagamento);
-  const itensBrutos: ItemFolha[] = ordenarColaboradores(cols.filter((c) => c.ativo || ajustesPagamento.some((a) => a.colaborador_id === c.id))).map((c) => {
+  const itensBrutos: ItemFolha[] = ordenarColaboradores(colaboradoresDaFolha(cols, tipo).filter((c) => c.ativo || ajustesPagamento.some((a) => a.colaborador_id === c.id))).map((c) => {
     const r = resumo(c.id, c.funcao, dias, m, h, j, p, s, c.salario, c.ativo);
     const horasSabado = c.ativo ? dias.filter((d) => d.getDay() === 6).reduce((acc, d) => { const k = `${c.id}|${ymd(d.getFullYear(), d.getMonth() + 1, d.getDate())}`; return acc + calcDia(k, d, m, h, j, p).h; }, 0) : 0;
     const vNormaisSabado = c.ativo ? dias.filter((d) => d.getDay() === 6).reduce((acc, d) => { const k = `${c.id}|${ymd(d.getFullYear(), d.getMonth() + 1, d.getDate())}`; return acc + calcDia(k, d, m, h, j, p).h * r.valorHora; }, 0) : 0;
     if (c.tipoRecebimento === "diaria") {
-      const diasTrabalhados = r.p;
-      const valorDiaria = c.salario || 0;
-      const total = c.ativo ? diasTrabalhados * valorDiaria + horasSabado * (valorDiaria / 8) : 0;
-      return { colaborador_id: c.id, nome: c.nome, funcao: c.funcao, salario: valorDiaria, base: total, e50: 0, e100: 0, v50: 0, v100: 0, faltas: r.f, descontoFaltas: 0, horasSabado, total, ajustes: [], extrasDias: [], valorHora: 0, pct50: 0, pct100: 0, tipoRecebimento: "diaria" };
+      const valorDiaria = c.valorDiaria ?? 0;
+      const diariasDias = c.ativo ? dias.filter((d) => {
+        const k = `${c.id}|${iso(d)}`;
+        if (m[k] === "F" || m[k] === "J") return false;
+        const cd = calcDia(k, d, m, h, j, p);
+        return m[k] === "P" || cd.h > 0 || cd.e > 0;
+      }).map((d) => ({ data: iso(d), valor: valorDiaria })) : [];
+      const diasTrabalhados = diariasDias.length;
+      const total = diasTrabalhados * valorDiaria;
+      return { colaborador_id: c.id, nome: c.nome, funcao: c.funcao, salario: valorDiaria, base: total, e50: 0, e100: 0, v50: 0, v100: 0, faltas: r.f, descontoFaltas: 0, horasSabado, total, ajustes: [], extrasDias: [], valorHora: 0, pct50: 0, pct100: 0, tipoRecebimento: "diaria", diasTrabalhados, valorDiaria, diariasDias };
     }
     const baseBruta = c.ativo ? r.salario * PERCENTUAL_QUINZENA : 0;
     // Desconto proporcional por falta na quinzena (salario mensal / 30 * faltas, ou base / total de dias úteis/quinzena proporcional)
@@ -108,6 +116,6 @@ export function recebimentoColaborador(ref: Date, col: Colaborador, m: Marcas, h
     ? new Date(ref.getFullYear(), ref.getMonth(), 20)
     : new Date(ref.getFullYear(), ref.getMonth() + 1, 5);
   const dataPagamento = ymd(pagamento.getFullYear(), pagamento.getMonth() + 1, pagamento.getDate());
-  const folha = calcularFolha(dataPagamento, [col], m, h, j, p, s);
+  const folha = calcularFolha(dataPagamento, [col], m, h, j, p, s, [], col.tipoRecebimento === "diaria" ? "diaria" : "quinzenal");
   return { dataPagamento, inicio: folha.inicio, fim: folha.fim, total: folha.total };
 }
