@@ -182,78 +182,74 @@ export function FolhaPage({ cols, marcas, horas, jornada, pontos, salarios, tipo
           ))}
         </div>
       </div>}
-      {diaria && (
-        <div className="flex flex-wrap items-center gap-4 rounded-lg border bg-card p-4 shadow-sm">
-          <div className="text-sm">
-            <span className="text-muted-foreground">Total da folha:</span> <strong className="text-base">{fmtR(ver ? ver.total : folha.total)}</strong>
-          </div>
-          <div className="text-sm">
-            <span className="text-muted-foreground">Total pendente:</span> <strong className="text-base text-destructive">{fmtR(itens.filter(i => !i.pago).reduce((acc, i) => acc + i.total, 0))}</strong>
-          </div>
-          <div className="text-sm">
-            <span className="text-muted-foreground">Total pago:</span> <strong className="text-base text-green-600">{fmtR(itens.filter(i => i.pago).reduce((acc, i) => acc + i.total, 0))}</strong>
-          </div>
+      <div className="flex flex-wrap items-center gap-4 rounded-lg border bg-card p-4 shadow-sm">
+        <div className="text-sm">
+          <span className="text-muted-foreground">Total da folha:</span> <strong className="text-base">{fmtR(ver ? ver.total : folha.total)}</strong>
         </div>
-      )}
+        <div className="text-sm">
+          <span className="text-muted-foreground">Total pendente:</span> <strong className="text-base text-destructive">{fmtR(itens.filter(i => !i.pago).reduce((acc, i) => acc + i.total, 0))}</strong>
+        </div>
+        <div className="text-sm">
+          <span className="text-muted-foreground">Total pago:</span> <strong className="text-base text-green-600">{fmtR(itens.filter(i => i.pago).reduce((acc, i) => acc + i.total, 0))}</strong>
+        </div>
+      </div>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[620px] text-sm">
-          <thead><tr className="border-b text-left text-xs text-muted-foreground"><th className="py-2">Colaborador</th>{diaria && <th className="text-center">Status / Data Pag.</th>}<th className="text-right">{diaria ? "Dias trabalhados" : "Recebimento"}</th><th className="text-right">{diaria ? "Valor da diária" : "Tipo / Base"}</th><th className="text-right">{diaria ? "Datas trabalhadas" : "Sábado"}</th><th className="text-right">Faltas</th><th className="text-right">Total</th></tr></thead>
+          <thead><tr className="border-b text-left text-xs text-muted-foreground"><th className="py-2">Colaborador</th><th className="text-center">Status / Data Pag.</th><th className="text-right">{diaria ? "Dias trabalhados" : "Recebimento"}</th><th className="text-right">{diaria ? "Valor da diária" : "Tipo / Base"}</th><th className="text-right">{diaria ? "Datas trabalhadas" : "Sábado"}</th><th className="text-right">Faltas</th><th className="text-right">Total</th></tr></thead>
           <tbody>{itens.map((i) => {
             const tipoRec = i.tipoRecebimento === "diaria" ? "Diária" : "Quinzenal";
             return <tr key={i.colaborador_id} className="border-b">
               <td className="py-2"><div className="font-medium">{i.nome}</div><div className="text-xs text-muted-foreground">{i.funcao}</div></td>
-              {diaria && (
-                <td className="text-center">
-                  <div className="flex flex-col items-center gap-1">
-                    <label className="flex items-center gap-1.5 text-xs cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={!!i.pago}
-                        onChange={async (e) => {
-                          const pago = e.target.checked;
-                          const dataPagamentoRegistro = pago ? (i.dataPagamentoRegistro || new Date().toISOString().split("T")[0]) : undefined;
-                          const novosItens = itens.map((it) => it.colaborador_id === i.colaborador_id ? { ...it, pago, dataPagamentoRegistro } : it);
-                          if (ver) {
-                            const novoVer = { ...ver, itens: novosItens };
-                            setVer(novoVer);
-                            try {
-                              await salvarFechamento({ data_pagamento: novoVer.data_pagamento, periodo_inicio: novoVer.periodo_inicio, periodo_fim: novoVer.periodo_fim, itens: novosItens, total: novoVer.total, tipo_folha: tipoFolha });
-                              toast.success("Status de pagamento atualizado.");
-                              await recarregar();
-                            } catch (err) {
-                              toast.error((err as Error).message);
-                            }
+              <td className="text-center">
+                <div className="flex flex-col items-center gap-1">
+                  <label className="flex items-center gap-1.5 text-xs cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={!!i.pago}
+                      onChange={async (e) => {
+                        const pago = e.target.checked;
+                        const dataPagamentoRegistro = pago ? (i.dataPagamentoRegistro || new Date().toISOString().split("T")[0]) : undefined;
+                        const novosItens = itens.map((it) => it.colaborador_id === i.colaborador_id ? { ...it, pago, dataPagamentoRegistro } : it);
+                        if (ver) {
+                          const novoVer = { ...ver, itens: novosItens };
+                          setVer(novoVer);
+                          try {
+                            await salvarFechamento({ data_pagamento: novoVer.data_pagamento, periodo_inicio: novoVer.periodo_inicio, periodo_fim: novoVer.periodo_fim, itens: novosItens, total: novoVer.total, tipo_folha: tipoFolha });
+                            toast.success("Status de pagamento atualizado.");
+                            await recarregar();
+                          } catch (err) {
+                            toast.error((err as Error).message);
                           }
-                        }}
-                        className="h-4 w-4 rounded border"
-                      />
-                      <span className={i.pago ? "font-semibold text-green-600" : "text-muted-foreground"}>{i.pago ? "Pago" : "Pendente"}</span>
-                    </label>
-                    {i.pago && (
-                      <input
-                        type="date"
-                        aria-label="Data do pagamento"
-                        value={i.dataPagamentoRegistro || new Date().toISOString().split("T")[0]}
-                        onChange={async (e) => {
-                          const dataPagamentoRegistro = e.target.value;
-                          const novosItens = itens.map((it) => it.colaborador_id === i.colaborador_id ? { ...it, dataPagamentoRegistro } : it);
-                          if (ver) {
-                            const novoVer = { ...ver, itens: novosItens };
-                            setVer(novoVer);
-                            try {
-                              await salvarFechamento({ data_pagamento: novoVer.data_pagamento, periodo_inicio: novoVer.periodo_inicio, periodo_fim: novoVer.periodo_fim, itens: novosItens, total: novoVer.total, tipo_folha: tipoFolha });
-                              await recarregar();
-                            } catch (err) {
-                              toast.error((err as Error).message);
-                            }
+                        }
+                      }}
+                      className="h-4 w-4 rounded border"
+                    />
+                    <span className={i.pago ? "font-semibold text-green-600" : "text-muted-foreground"}>{i.pago ? "Pago" : "Pendente"}</span>
+                  </label>
+                  {i.pago && (
+                    <input
+                      type="date"
+                      aria-label="Data do pagamento"
+                      value={i.dataPagamentoRegistro || new Date().toISOString().split("T")[0]}
+                      onChange={async (e) => {
+                        const dataPagamentoRegistro = e.target.value;
+                        const novosItens = itens.map((it) => it.colaborador_id === i.colaborador_id ? { ...it, dataPagamentoRegistro } : it);
+                        if (ver) {
+                          const novoVer = { ...ver, itens: novosItens };
+                          setVer(novoVer);
+                          try {
+                            await salvarFechamento({ data_pagamento: novoVer.data_pagamento, periodo_inicio: novoVer.periodo_inicio, periodo_fim: novoVer.periodo_fim, itens: novosItens, total: novoVer.total, tipo_folha: tipoFolha });
+                            await recarregar();
+                          } catch (err) {
+                            toast.error((err as Error).message);
                           }
-                        }}
-                        className="h-7 rounded border bg-background px-1 text-xs"
-                      />
-                    )}
-                  </div>
-                </td>
-              )}
+                        }
+                      }}
+                      className="h-7 rounded border bg-background px-1 text-xs"
+                    />
+                  )}
+                </div>
+              </td>
               <td className="text-right text-muted-foreground capitalize">{diaria ? i.diasTrabalhados ?? "—" : tipoRec}</td>
               <td className="text-right">{fmtR(diaria ? i.valorDiaria ?? 0 : i.base)}</td>
               <td className="text-right">
