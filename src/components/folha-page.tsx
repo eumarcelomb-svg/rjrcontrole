@@ -92,6 +92,38 @@ export function FolhaPage({ cols, marcas, horas, jornada, pontos, salarios, tipo
           <Button size="sm" variant="outline" onClick={() => setVer(null)}>Voltar</Button>
         </div>
         <FolhaPdfActions key={`${ver.id}-${ver.created_at}`} fechamento={ver} />
+        <div className="space-y-6 pt-4 border-t">
+          <h3 className="text-base font-bold">Demonstrativos de Pagamento (Holerites)</h3>
+          {ver.itens.map((i) => (
+            <div key={i.colaborador_id} className="rounded-lg border bg-background p-4 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h4 className="font-bold text-base">{i.nome}</h4>
+                  <p className="text-xs text-muted-foreground">Função: {i.funcao} {i.tipoRecebimento === "diaria" ? "· Diarista" : "· Quinzenal"}</p>
+                </div>
+                <div className="text-right">
+                  <div className="text-xs text-muted-foreground">Total a receber</div>
+                  <div className="text-lg font-bold">{fmtR(i.total)}</div>
+                </div>
+              </div>
+              {i.tipoRecebimento === "diaria" ? (
+                <div className="text-sm space-y-1 text-muted-foreground">
+                  <p>Dias trabalhados: <b>{i.diasTrabalhados ?? 0}</b> · Valor da diária: <b>{fmtR(i.valorDiaria ?? 0)}</b></p>
+                  {i.diariasDias && i.diariasDias.length > 0 && (
+                    <p className="text-xs">Datas: {i.diariasDias.map((d) => br(d.data)).join(", ")}</p>
+                  )}
+                </div>
+              ) : (
+                <div className="grid gap-2 text-sm sm:grid-cols-2 md:grid-cols-4 bg-muted/30 p-3 rounded">
+                  <div><span className="text-xs text-muted-foreground block">Base salarial</span><b>{fmtR(i.base)}</b></div>
+                  <div><span className="text-xs text-muted-foreground block">Horas extras 50%</span><b>{fmtH(i.e50)} ({fmtR(i.v50)})</b></div>
+                  <div><span className="text-xs text-muted-foreground block">Horas extras 100%</span><b>{fmtH(i.e100)} ({fmtR(i.v100)})</b></div>
+                  <div><span className="text-xs text-muted-foreground block">Faltas / Descontos</span><b className="text-destructive">{i.faltas} {i.descontoFaltas ? `(-${fmtR(i.descontoFaltas)})` : ""}</b></div>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
       </div>}
       <div className="overflow-x-auto">
         <table className="w-full min-w-[620px] text-sm">
