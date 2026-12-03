@@ -15,6 +15,8 @@ export interface Colaborador {
   chave_pix?: string | null | undefined;
   /** Define se o colaborador recebe hora extra (padrão true). */
   recebeExtra?: boolean | null | undefined;
+  /** Data de início (admissão) no formato YYYY-MM-DD. */
+  dataAdmissao?: string | null | undefined;
 }
 export type Marcas = Record<string, Status>; // `${id}|${yyyy-mm-dd}`
 
@@ -230,11 +232,13 @@ export const fmtR = (n: number) => n.toLocaleString("pt-BR", { style: "currency"
 
 export interface ExtraDia { data: string; horas: number; pct: number; domingoFeriado: boolean }
 export interface Resumo { extrasDias: ExtraDia[]; normais: number; e50: number; e100: number; p: number; f: number; j: number; valorHora: number; vNormal: number; v50: number; v100: number; total: number; salario: number; pct50: number; pct100: number }
-export function resumo(id: string, funcao: string, dias: Date[], m: Marcas, h: Horas, j: Jornada, p: Pontos, s: Salarios, salarioProprio?: number | null, ativo = true, recebeExtra = true): Resumo {
+export function resumo(id: string, funcao: string, dias: Date[], m: Marcas, h: Horas, j: Jornada, p: Pontos, s: Salarios, salarioProprio?: number | null, ativo = true, recebeExtra = true, dataAdmissao?: string | null): Resumo {
   let normais = 0, e50 = 0, e100 = 0, P = 0, F = 0, J = 0;
   const extrasDias: ExtraDia[] = [];
   for (const d of dias) {
-    const k = `${id}|${iso(d)}`;
+    const dataIso = iso(d);
+    if (dataAdmissao && dataIso < dataAdmissao) continue;
+    const k = `${id}|${dataIso}`;
     const c = calcDia(k, d, m, h, j, p);
     normais += c.h;
     if (ativo && recebeExtra && c.e > 0) {
