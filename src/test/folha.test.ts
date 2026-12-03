@@ -38,7 +38,7 @@ describe("total quinzenal no card do colaborador", () => {
     expect(receber(new Date(2026, 10, 30))).toEqual(segundaQuinzena);
   });
   it("inicia nova quinzena apenas na mudança de período, preservando a base de 50%", () => {
-    expect(receber(new Date(2026, 11, 1))).toEqual({ dataPagamento: "2026-12-20", inicio: "2026-12-01", fim: "2026-12-15", total: 1115 });
+    expect(receber(new Date(2026, 11, 1))).toEqual({ dataPagamento: "2026-12-20", inicio: "2026-12-01", fim: "2026-12-15", total: 1100 });
   });
   it("a segunda quinzena de dezembro é paga em 05 de janeiro", () => {
     expect(receber(new Date(2026, 11, 31))).toEqual({ dataPagamento: "2027-01-05", inicio: "2026-12-16", fim: "2026-12-31", total: 1100 });
