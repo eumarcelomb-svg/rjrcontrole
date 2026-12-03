@@ -67,7 +67,15 @@ export function calcularFolha(dataPagamento: string, cols: Colaborador[], m: Mar
       const total = diasTrabalhados * valorDiaria;
       return { colaborador_id: c.id, nome: c.nome, funcao: c.funcao, salario: valorDiaria, base: total, e50: 0, e100: 0, v50: 0, v100: 0, faltas: r.f, descontoFaltas: 0, horasSabado, total, ajustes: [], extrasDias: [], valorHora: 0, pct50: 0, pct100: 0, tipoRecebimento: "diaria", diasTrabalhados, valorDiaria, diariasDias };
     }
-    const baseBruta = c.ativo ? r.salario * PERCENTUAL_QUINZENA : 0;
+    const diasUteisPeriodo = dias.length;
+    const diasTrabalhadosEfetivos = dias.filter((d) => {
+      const k = `${c.id}|${iso(d)}`;
+      if (m[k] === "F" || m[k] === "J") return false;
+      const cd = calcDia(k, d, m, h, j, p);
+      return m[k] === "P" || cd.h > 0 || cd.e > 0;
+    }).length;
+    const proporcaoDias = diasUteisPeriodo > 0 ? Math.min(1, diasTrabalhadosEfetivos / (diasUteisPeriodo / 2 || 1)) : 1;
+    const baseBruta = c.ativo ? r.salario * PERCENTUAL_QUINZENA * (diasTrabalhadosEfetivos < diasUteisPeriodo ? (diasTrabalhadosEfetivos / Math.max(1, Math.round(diasUteisPeriodo / 2))) : 1) : 0;
     // Desconto proporcional por falta na quinzena (salario mensal / 30 * faltas, ou base / total de dias úteis/quinzena proporcional)
     // Cada quinzena corresponde a metade do salário mensal (aprox 15 dias). Desconto por falta = (salario / 30) * faltas ou (baseBruta / 15) * faltas.
     const valorDiaSalario = r.salario > 0 ? r.salario / 30 : 0;
