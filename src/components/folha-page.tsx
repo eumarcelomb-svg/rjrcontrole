@@ -166,23 +166,31 @@ export function FolhaPage({ cols, marcas, horas, jornada, pontos, salarios, tipo
               <td className="text-right font-semibold">
                 <div className="flex items-center justify-end gap-2">
                   {fmtR(i.total)}
-                  {ver && (
-                    <Button size="icon" variant="ghost" title={`Baixar PDF de ${i.nome}`} aria-label={`Baixar PDF de ${i.nome}`} onClick={async () => {
-                      const toastId = toast.loading(`Gerando PDF de ${i.nome}...`);
-                      try {
-                        const blob = await criarPdfFolha(ver, i.colaborador_id);
-                        const nomeArq = `pagamento-rjr-${ver.data_pagamento}-${i.nome.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zA-Z0-9]+/g, "-")}.pdf`;
-                        await baixarPdfFolha(blob, nomeArq);
-                        toast.dismiss(toastId);
-                        toast.success(`PDF de ${i.nome} baixado!`);
-                      } catch (err) {
-                        toast.dismiss(toastId);
-                        toast.error((err as Error).message || "Erro ao baixar PDF.");
-                      }
-                    }}>
-                      <FileText className="h-4 w-4" />
-                    </Button>
-                  )}
+                  <Button size="icon" variant="ghost" title={`Baixar PDF de ${i.nome}`} aria-label={`Baixar PDF de ${i.nome}`} onClick={async () => {
+                    const toastId = toast.loading(`Gerando PDF de ${i.nome}...`);
+                    try {
+                      const dadosFechamento = ver ?? {
+                        id: "nao-fechado",
+                        data_pagamento: data,
+                        periodo_inicio: folha.inicio,
+                        periodo_fim: folha.fim,
+                        itens: folha.itens,
+                        total: folha.total,
+                        created_at: new Date().toISOString(),
+                        tipo_folha: tipoFolha
+                      };
+                      const blob = await criarPdfFolha(dadosFechamento, i.colaborador_id);
+                      const nomeArq = `pagamento-rjr-${data}-${i.nome.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zA-Z0-9]+/g, "-")}.pdf`;
+                      await baixarPdfFolha(blob, nomeArq);
+                      toast.dismiss(toastId);
+                      toast.success(`PDF de ${i.nome} baixado!`);
+                    } catch (err) {
+                      toast.dismiss(toastId);
+                      toast.error((err as Error).message || "Erro ao baixar PDF.");
+                    }
+                  }}>
+                    <FileText className="h-4 w-4" />
+                  </Button>
                 </div>
               </td>
             </tr>;
