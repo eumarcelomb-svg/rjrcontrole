@@ -16,7 +16,7 @@ export function detalhesExtrasFolha(item: ItemFolha): DetalheExtraFolha[] {
   }
   for (const a of [...(item.ajustes ?? [])].sort((a, b) => a.periodo_inicio.localeCompare(b.periodo_inicio))) {
     for (const [horas, pct, preco] of [[a.horas50, item.pct50 ?? 50, preco50], [a.horas100, item.pct100 ?? 100, preco100]]) {
-      if (horas !== undefined && pct !== undefined && preco !== undefined && horas > 0) linhas.push({ periodo: `${br(a.periodo_inicio)} a ${br(a.periodo_fim)}`, descricao: `Ajuste anterior: ${a.motivo}`, horas, pct, valor: horas * preco });
+      if (horas !== undefined && pct !== undefined && preco !== undefined && horas > 0) linhas.push({ periodo: a.periodo_inicio === a.periodo_fim ? br(a.periodo_inicio) : `${br(a.periodo_inicio)} a ${br(a.periodo_fim)}`, descricao: `Ajuste anterior: ${a.motivo}`, horas, pct, valor: horas * preco });
     }
   }
   // Fechamentos antigos não guardavam datas diárias. Preserve seus totais sem inventar datas.
