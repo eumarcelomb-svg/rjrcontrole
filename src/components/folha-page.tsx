@@ -86,8 +86,13 @@ export function FolhaPage({ cols, marcas, horas, jornada, pontos, salarios, tipo
       </div>}
       {carregando && <p className="text-sm text-muted-foreground">Carregando fechamentos e ajustes…</p>}
       {erroCarga && <div role="alert" className="space-y-2 text-sm text-destructive"><p>{erroCarga}</p><Button variant="outline" onClick={() => void recarregar().catch(() => {})}><RotateCw />Tentar novamente</Button></div>}
-      {ver && <div className="flex items-center justify-between text-sm"><span>Fechamento salvo de <b>{br(ver.data_pagamento)}</b> · período {br(ver.periodo_inicio)} a {br(ver.periodo_fim)}</span><Button size="sm" variant="outline" onClick={() => setVer(null)}>Voltar</Button></div>}
-      {ver && <FolhaPdfActions key={`${ver.id}-${ver.created_at}`} fechamento={ver} />}
+      {ver && <div className="space-y-4 rounded-lg border bg-card p-4 shadow-sm">
+        <div className="flex items-center justify-between text-sm">
+          <span>Fechamento salvo de <b>{br(ver.data_pagamento)}</b> · período {br(ver.periodo_inicio)} a {br(ver.periodo_fim)}</span>
+          <Button size="sm" variant="outline" onClick={() => setVer(null)}>Voltar</Button>
+        </div>
+        <FolhaPdfActions key={`${ver.id}-${ver.created_at}`} fechamento={ver} />
+      </div>}
       <div className="overflow-x-auto">
         <table className="w-full min-w-[620px] text-sm">
           <thead><tr className="border-b text-left text-xs text-muted-foreground"><th className="py-2">Colaborador</th><th className="text-right">{diaria ? "Dias trabalhados" : "Recebimento"}</th><th className="text-right">{diaria ? "Valor da diária" : "Tipo / Base"}</th><th className="text-right">{diaria ? "Datas trabalhadas" : "Sábado"}</th><th className="text-right">Faltas</th><th className="text-right">Total</th></tr></thead>
@@ -132,13 +137,16 @@ export function FolhaPage({ cols, marcas, horas, jornada, pontos, salarios, tipo
         </div>)}
       </section>}
       {!ver && <div className="flex justify-end border-t pt-4"><Button disabled={ocupado || carregando || !!erroCarga || editando !== undefined || folha.itens.length === 0} onClick={fechar}>{jaFechado ? "Fechar novamente" : "Fechar folha"}</Button></div>}
-      <div className="space-y-2 border-t pt-3">
-        <h3 className="text-sm font-semibold">Folhas fechadas</h3>
+      <div className="space-y-3 border-t pt-4">
+        <h3 className="text-sm font-semibold">Folhas fechadas e Holerites</h3>
         {hist.length === 0 && <p className="text-sm text-muted-foreground">Nenhuma folha fechada ainda.</p>}
-        {hist.map((f) => <div key={f.id} className="flex items-center gap-2 text-sm">
-          <Button variant="link" className="h-auto min-w-0 flex-1 justify-start whitespace-normal px-0 text-left" disabled={ocupado || editando !== undefined} onClick={() => setVer(f)}>Pagamento {br(f.data_pagamento)} · {br(f.periodo_inicio)} a {br(f.periodo_fim)}</Button>
-          <span className="font-medium">{fmtR(Number(f.total))}</span>
-          <Button size="icon" variant="ghost" aria-label="Excluir fechamento" onClick={() => excluir(f)}><Trash2 /></Button>
+        {hist.map((f) => <div key={f.id} className="flex flex-wrap items-center justify-between gap-2 rounded border p-3 text-sm bg-card">
+          <Button variant="link" className="h-auto min-w-0 flex-1 justify-start whitespace-normal px-0 text-left font-medium" disabled={ocupado || editando !== undefined} onClick={() => setVer(f)}>Pagamento {br(f.data_pagamento)} · {br(f.periodo_inicio)} a {br(f.periodo_fim)}</Button>
+          <span className="font-semibold">{fmtR(Number(f.total))}</span>
+          <div className="flex items-center gap-1">
+            <Button size="sm" variant="outline" disabled={ocupado || editando !== undefined} onClick={() => setVer(f)}>Ver holerites / PDF</Button>
+            <Button size="icon" variant="ghost" aria-label="Excluir fechamento" onClick={() => excluir(f)}><Trash2 /></Button>
+          </div>
         </div>)}
       </div>
   </div>;
