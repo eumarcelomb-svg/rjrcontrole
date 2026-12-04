@@ -1,4 +1,4 @@
-export type Status = "P" | "F" | "J";
+export type Status = "P" | "F" | "J" | "D" | "E";
 export interface Colaborador {
   id: string;
   nome: string;
@@ -181,7 +181,7 @@ export const calcDia = (k: string, d: Date, m: Marcas, h: Horas, j: Jornada, p: 
       const extra = Math.max(0, manual - jornadaSabado);
       return { h: normal, e: extra };
     }
-    if (m[k] === "P") {
+    if (m[k] === "P" || m[k] === "D" || m[k] === "E") {
       const defMin = Math.max(0, 12 * 60 - INICIO - almoco(12 * 60 - INICIO));
       return { h: defMin / 60, e: 0 };
     }
@@ -193,7 +193,7 @@ export const calcDia = (k: string, d: Date, m: Marcas, h: Horas, j: Jornada, p: 
   if (manual !== undefined) {
     return { h: manual, e: Math.min(manual, Math.max(0, manual - jornadaDia(d, j))) };
   }
-  if (m[k] !== "P") return { h: 0, e: 0 };
+  if (m[k] !== "P" && m[k] !== "D" && m[k] !== "E") return { h: 0, e: 0 };
   const parcial = calcPonto(pontoPresumido(p[k], d, j), d, j);
   if (parcial) return parcial;
   const hp = horasPresenca(d, j);
@@ -246,7 +246,7 @@ export function resumo(id: string, funcao: string, dias: Date[], m: Marcas, h: H
       if (extra100(d, j)) e100 += ex; else e50 += ex;
       extrasDias.push({ data: iso(d), horas: ex, pct: extra100(d, j) ? s.pct100 : s.pct50, domingoFeriado: extra100(d, j) });
     }
-    if (m[k] === "P") P++; else if (m[k] === "F") F++; else if (m[k] === "J") J++;
+    if (m[k] === "P" || m[k] === "D" || m[k] === "E") P++; else if (m[k] === "F") F++; else if (m[k] === "J") J++;
   }
   const salario = salarioProprio ?? s.porFuncao[funcao] ?? 0;
   const valorHora = s.divisor > 0 ? salario / s.divisor : 0;
