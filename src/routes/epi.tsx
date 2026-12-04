@@ -11,7 +11,7 @@ import { EpiDialog } from "@/components/epi-dialog";
 import { EntregaEpiDialog } from "@/components/entrega-epi-dialog";
 import { listarControleEpi, excluirEntregaEpi } from "@/lib/entregas-epi-nuvem";
 import { filtrarEntregasEpi, resumoEntregasEpi, type EntregaEpi } from "@/lib/entregas-epi";
-import logo from "@/assets/rjr-logo.jpg.asset.json";
+import logo from "@/assets/rjr-logo-oficial.png.asset.json";
 import { reportLovableError } from "@/lib/lovable-error-reporting";
 
 const epiQuery = queryOptions({ queryKey: ["controle-epi"], queryFn: () => listarControleEpi(), retry: 2 });
@@ -89,9 +89,9 @@ function ControleEpi() {
   const status = (e: EntregaEpi) => <span className={`inline-flex items-center gap-1.5 text-xs font-medium ${e.assinatura_confirmada ? "text-present" : "text-absent"}`}>{e.assinatura_confirmada ? <ShieldCheck className="size-4 shrink-0" /> : <PenLine className="size-4 shrink-0" />}{e.assinatura_confirmada ? "Confirmada" : "Pendente"}</span>;
   const acoes = (e: EntregaEpi) => <div className="flex gap-1"><Button variant="ghost" size="icon" title="Editar entrega" aria-label={`Editar entrega de ${e.equipamento} para ${e.colaborador_nome}`} onClick={() => setEditando({ entrega: e })}><Pencil /></Button><Button variant="ghost" size="icon" className="text-destructive" title="Excluir entrega" aria-label={`Excluir entrega de ${e.equipamento} para ${e.colaborador_nome}`} onClick={() => setExcluindo(e)}><Trash2 /></Button></div>;
   return <div className="min-h-screen bg-background text-foreground">
-    <header className="border-b bg-card"><div className="mx-auto flex max-w-[1600px] flex-wrap items-center gap-3 px-4 py-4 sm:px-6">
-      <img src={logo.url} alt="RJR Construção Naval" className="h-10 w-auto" /><div className="mr-auto min-w-0"><h1 className="text-xl font-bold">Controle de EPI</h1><p className="text-xs text-muted-foreground">RJR Construção Naval</p></div>
-      <Button variant="outline" asChild><Link to="/"><ArrowLeft />Frequência</Link></Button>
+    <header className="border-b bg-card"><div className="mx-auto grid max-w-[1600px] grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-2 sm:px-6">
+      <img src={logo.url} alt="RJR Construção Naval" width={1133} height={757} className="h-14 w-auto max-w-full shrink-0 object-contain md:h-16" /><h1 className="sr-only">Controle de EPI</h1>
+      <Button variant="outline" className="shrink-0 col-start-2 row-start-1" asChild><Link to="/"><ArrowLeft />Frequência</Link></Button>
     </div></header>
     <main className="mx-auto max-w-[1600px] space-y-6 px-4 py-6 sm:px-6">
       <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-lg font-semibold">Entregas aos colaboradores</h2><div className="flex flex-wrap gap-2"><Button variant="outline" onClick={() => setFichaOpen(true)} disabled={!data.colaboradores.length}><FileText />Ficha para assinatura</Button><Button onClick={() => setEditando({ entrega: null })} disabled={!data.colaboradores.length}><Plus />Registrar entrega</Button></div></div>

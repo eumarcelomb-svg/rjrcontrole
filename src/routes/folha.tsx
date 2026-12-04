@@ -7,7 +7,7 @@ import { FolhaPage } from "@/components/folha-page";
 import { carregar } from "@/lib/nuvem";
 import { colaboradoresDaFolha } from "@/lib/folha";
 import { reportLovableError } from "@/lib/lovable-error-reporting";
-import logo from "@/assets/rjr-logo.jpg.asset.json";
+import logo from "@/assets/rjr-logo-oficial.png.asset.json";
 
 const folhaQuery = queryOptions({ queryKey: ["frequencia-folha"], queryFn: carregar, staleTime: 0, retry: 2 });
 
@@ -48,7 +48,7 @@ function FolhaError({ error, reset }: ErrorComponentProps) {
     <p role="alert">Não foi possível carregar os dados. Verifique sua conexão e tente novamente.</p>
     <div className="flex flex-wrap gap-2">
       <Button disabled={tentando} onClick={() => void tentar().catch(() => {})}><RotateCw />Tentar novamente</Button>
-      <Button variant="outline" asChild><Link to="/"><ArrowLeft />Frequência</Link></Button>
+      <Button variant="outline" className="shrink-0 col-start-2 row-start-1" asChild><Link to="/"><ArrowLeft />Frequência</Link></Button>
     </div>
   </main>;
 }
@@ -61,10 +61,10 @@ function FechamentoFolha() {
 
   return <div className="min-h-screen bg-background text-foreground">
     <header className="border-b bg-card">
-      <div className="mx-auto flex max-w-[1600px] flex-wrap items-center gap-3 px-4 py-4 sm:px-6">
-        <img src={logo.url} alt="RJR Construção Naval" className="h-10 w-auto" />
-        <div className="mr-auto min-w-0"><h1 className="text-xl font-bold">Fechamento da folha</h1><p className="text-xs text-muted-foreground">RJR Construção Naval</p></div>
-        <Button variant="outline" asChild><Link to="/"><ArrowLeft />Frequência</Link></Button>
+      <div className="mx-auto grid max-w-[1600px] grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-2 sm:px-6">
+        <img src={logo.url} alt="RJR Construção Naval" width={1133} height={757} className="h-14 w-auto max-w-full shrink-0 object-contain md:h-16" />
+        <h1 className="sr-only">Fechamento da folha</h1>
+        <Button variant="outline" className="shrink-0 col-start-2 row-start-1" asChild><Link to="/"><ArrowLeft />Frequência</Link></Button>
       </div>
     </header>
     <main className="mx-auto max-w-[1600px] px-4 py-6 sm:px-6 space-y-6">

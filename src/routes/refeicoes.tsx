@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { carregarRefeicoes, gravarRefeicoes, registrarRefeicao, filtrarRefeicoes, totalRefeicoes, PRECO_CAFE, PRECO_ALMOCO, type Refeicao } from "@/lib/refeicoes";
 import { fmtR, iso } from "@/lib/frequencia";
-import logo from "@/assets/rjr-logo.jpg.asset.json";
+import logo from "@/assets/rjr-logo-oficial.png.asset.json";
 import { RefeicoesExportActions } from "@/components/refeicoes-export-actions";
 
 export const Route = createFileRoute("/refeicoes")({
@@ -80,9 +80,9 @@ function ControleRefeicoes() {
   }
   const acoes = (r: Refeicao) => <div className="flex gap-1"><Button variant="ghost" size="icon" title="Editar quantidades" aria-label={`Editar ${formatarData(r.data)}`} onClick={() => { selecionarDia(r.data); document.getElementById("refeicao-data")?.focus(); }}><Pencil /></Button><Button variant="ghost" size="icon" className="text-destructive" title="Excluir registro" aria-label={`Excluir ${formatarData(r.data)}`} onClick={() => setExcluindo(r)}><Trash2 /></Button></div>;
   return <div className="min-h-screen bg-background text-foreground">
-    <header className="border-b bg-card"><div className="mx-auto flex max-w-[1600px] flex-wrap items-center gap-3 px-4 py-4 sm:px-6">
-      <img src={logo.url} alt="RJR Construção Naval" className="h-10 w-auto" /><div className="mr-auto min-w-0"><h1 className="text-xl font-bold">Controle de refeições</h1><p className="text-xs text-muted-foreground">RJR Construção Naval</p></div>
-      <Button variant="outline" asChild><Link to="/"><ArrowLeft />Frequência</Link></Button>
+    <header className="border-b bg-card"><div className="mx-auto grid max-w-[1600px] grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-2 sm:px-6">
+      <img src={logo.url} alt="RJR Construção Naval" width={1133} height={757} className="h-14 w-auto max-w-full shrink-0 object-contain md:h-16" /><h1 className="sr-only">Controle de refeições</h1>
+      <Button variant="outline" className="shrink-0 col-start-2 row-start-1" asChild><Link to="/"><ArrowLeft />Frequência</Link></Button>
     </div></header>
     <main className="mx-auto max-w-[1600px] space-y-6 px-4 py-6 sm:px-6">
       {erro ? <section className="space-y-3 border-y py-6"><p role="alert">Não foi possível ler os registros deste aparelho. Os dados existentes não foram alterados.</p><Button variant="outline" onClick={carregar}><RotateCw />Tentar novamente</Button></section> : <>
