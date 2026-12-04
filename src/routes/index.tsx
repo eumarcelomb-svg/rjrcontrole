@@ -41,6 +41,8 @@ const CELL: Record<Status, string> = {
   P: "bg-present/20 text-present",
   F: "bg-absent/20 text-absent",
   J: "bg-justified/25 text-justified",
+  D: "bg-muted text-muted-foreground",
+  E: "bg-muted text-muted-foreground",
 };
 const WD = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 const MESES = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];

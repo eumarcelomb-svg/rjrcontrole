@@ -1,3 +1,4 @@
+- [x] Corrigir salvamento das chaves Pix e verificar edição, recarga e cópia sem alterar funcionários existentes.
 - [x] Corrigir gravação do recebimento e valor da diária, separar cálculos e fechamentos quinzenais/diaristas e verificar salvamento e leitura.
 - [x] Contar uma diária inteira por sábado trabalhado, sem duplicar o pagamento.
 - [x] Disponibilizar Desligar/Readmitir no celular e destacar/manter visível o dia atual na semana; verificar gravação e navegação.

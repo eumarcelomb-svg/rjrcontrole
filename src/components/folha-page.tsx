@@ -140,7 +140,6 @@ export function FolhaPage({ cols, marcas, horas, jornada, pontos, salarios, tipo
                     <div><span className="text-xs text-muted-foreground block">Faltas / Descontos</span><b className="text-destructive">{i.faltas} {i.descontoFaltas ? `(-${fmtR(i.descontoFaltas)})` : ""}</b></div>
                   </div>
                   {(() => {
-                    const det = import("@/lib/folha-pdf").then ? null : null;
                     const extrasList = [...(i.extrasDias ?? []), ...((i.ajustes ?? []).flatMap(a => {
                       const itensAjuste: { data: string; horas: number; pct: number; valor: number }[] = [];
                       if (a.horas50 > 0) itensAjuste.push({ data: a.periodo_inicio, horas: a.horas50, pct: i.pct50 ?? 50, valor: 0 });
@@ -208,8 +207,12 @@ export function FolhaPage({ cols, marcas, horas, jornada, pontos, salarios, tipo
                       checked={!!i.pago}
                       onChange={async (e) => {
                         const pago = e.target.checked;
-                        const dataPagamentoRegistro = pago ? (i.dataPagamentoRegistro || new Date().toISOString().split("T")[0]) : undefined;
-                        const novosItens = itens.map((it) => it.colaborador_id === i.colaborador_id ? { ...it, pago, dataPagamentoRegistro } : it);
+                        const dataPagamentoRegistro = pago ? (i.dataPagamentoRegistro || new Date().toISOString().slice(0, 10)) : undefined;
+                        const novosItens = itens.map((it) => {
+                          if (it.colaborador_id !== i.colaborador_id) return it;
+                          const { dataPagamentoRegistro: _anterior, ...restante } = it;
+                          return { ...restante, pago, ...(dataPagamentoRegistro ? { dataPagamentoRegistro } : {}) };
+                        });
                         if (ver) {
                           const novoVer = { ...ver, itens: novosItens };
                           setVer(novoVer);
