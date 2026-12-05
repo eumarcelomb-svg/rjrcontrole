@@ -34,7 +34,7 @@ export async function criarPresencaManual(colaboradores: Colaborador[], data: st
         doc.addImage(logo.src, "PNG", 14, 10, w, (w / logo.w) * logo.h, "logo", "FAST");
         const ww = 130, wh = (ww / logo.w) * logo.h;
         doc.saveGraphicsState();
-        doc.setGState(new doc.GState({ opacity: 0.07 }));
+        doc.setGState(new (doc as unknown as { GState: new (o: { opacity: number }) => never }).GState({ opacity: 0.07 }));
         doc.addImage(logo.src, "PNG", (210 - ww) / 2, (297 - wh) / 2, ww, wh, "logo", "FAST");
         doc.restoreGraphicsState();
       }
