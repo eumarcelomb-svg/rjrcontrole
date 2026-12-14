@@ -196,16 +196,6 @@ function Index() {
       return n;
     });
 
-  const marcarColuna = (dia: string) =>
-    setMarcas((m) => {
-      const n = { ...m };
-      lista.filter((c) => c.ativo).forEach((c) => {
-        const k = `${c.id}|${dia}`;
-        if (!n[k]) n[k] = "P";
-      });
-      return n;
-    });
-
   const total = (id: string, s: Status) => dias.filter((d) => marcas[`${id}|${iso(d)}`] === s).length;
   const totalDia = (dia: string, s: Status) => lista.filter((c) => marcas[`${c.id}|${dia}`] === s).length;
   const report = () => ({ titulo, dias, colaboradores: lista, marcas, horas, jornada, pontos });
@@ -340,7 +330,7 @@ function Index() {
         </div>
 
         {infoOpen && <p className="rounded-md border bg-card p-3 text-xs text-muted-foreground">
-          Expediente 07:00–17:00 de segunda a quinta, sexta até 16:00 e sábado até 12:00. Após o expediente: extra de 50%. Domingos e feriados: todas as horas extras de 100%. Clique na célula para alternar: vazio → <b className="text-present">P</b> Presença → <b className="text-absent">F</b> Falta → <b className="text-justified">J</b> Justificada → vazio. Botão direito limpa. Duplo clique informa entrada e saída (ou o total de horas) do dia. Clique no dia para marcar presença em todos.
+          Expediente 07:00–17:00 de segunda a quinta, sexta até 16:00 e sábado até 12:00. Após o expediente: extra de 50%. Domingos e feriados: todas as horas extras de 100%. Clique na célula para alternar: vazio → <b className="text-present">P</b> Presença → <b className="text-absent">F</b> Falta → <b className="text-justified">J</b> Justificada → vazio. Botão direito limpa. Duplo clique informa entrada e saída (ou o total de horas) do dia.
         </p>}
 
         <div className="flex md:hidden">
@@ -388,9 +378,7 @@ function Index() {
                       key={k}
                       ref={k === hoje ? colunaHoje : undefined}
                       aria-current={k === hoje ? "date" : undefined}
-                      onClick={() => marcarColuna(k)}
-                      title="Marcar presença para todos"
-                      className={`${clsDia(k)} cursor-pointer border-b border-r px-1 py-1 text-center text-xs hover:bg-accent ${fds ? "text-muted-foreground/60" : ""} ${k === hoje ? "bg-primary/15" : ""}`}
+                      className={`${clsDia(k)} border-b border-r px-1 py-1 text-center text-xs ${fds ? "text-muted-foreground/60" : ""} ${k === hoje ? "bg-primary/15" : ""}`}
                     >
                       <div>{WD[d.getDay()]}</div>
                       <div className="font-mono">{String(d.getDate()).padStart(2, "0")}</div>
