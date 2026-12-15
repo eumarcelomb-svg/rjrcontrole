@@ -262,14 +262,13 @@ function Index() {
       <Button variant="outline" size="sm" disabled={!loaded || ocupado} onClick={() => setEpiOpen(true)}><FileText /> Recebimento de EPI</Button>
       <Button variant="outline" size="sm" asChild><Link to="/dashboard"><BarChart3 /> Dashboard</Link></Button>
       <Button variant="outline" size="sm" asChild><Link to="/epi"><FileText /> Controle de EPI</Link></Button>
-      <Button variant="outline" size="sm" onClick={() => setMostrarTabela(!mostrarTabela)}><BarChart3 /> {mostrarTabela ? "Ocultar" : "Mostrar"} Tabela de Horas Extras</Button>
+
       <Button variant="outline" size="sm" onClick={() => setHorasExtrasOpen(true)}><Clock /> Horas Extras (50% / 100%)</Button>
       <Button variant="outline" size="sm" asChild><Link to="/refeicoes"><Utensils /> Controle de refeições</Link></Button>
       <Button variant="outline" size="sm" disabled={!loaded || ocupado} onClick={() => setVtOpen(true)}><DollarSign /> Recebimento de VT</Button>
       <Button variant="outline" size="sm" disabled={!loaded || ocupado} onClick={prepararBackup}><Download /> Exportar backup JSON</Button>
       <Button variant="outline" size="sm" disabled={!loaded || ocupado} onClick={() => arquivoBackup.current?.click()}><Upload /> Restaurar backup JSON</Button>
-            <Button size="sm" onClick={() => setEdit({ id: crypto.randomUUID(), nome: "", cpf: "", funcao: "", ativo: true, tipoRecebimento: "quinzena" })}><Plus /> Colaborador</Button>
-            <Button size="sm" variant={mostrarTabela ? "default" : "outline"} onClick={() => setMostrarTabela(!mostrarTabela)}><Columns3 /> {mostrarTabela ? "Ocultar tabela" : "Mostrar tabela"}</Button>
+      <Button size="sm" onClick={() => setEdit({ id: crypto.randomUUID(), nome: "", cpf: "", funcao: "", ativo: true, tipoRecebimento: "quinzena" })}><Plus /> Colaborador</Button>
     </>
   );
 
