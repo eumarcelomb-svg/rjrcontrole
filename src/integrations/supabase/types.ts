@@ -233,6 +233,34 @@ export type Database = {
         }
         Relationships: []
       }
+      observacoes: {
+        Row: {
+          colaborador_id: string | null
+          created_at: string
+          data: string
+          id: string
+          texto: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          colaborador_id?: string | null
+          created_at?: string
+          data: string
+          id?: string
+          texto: string
+          updated_at?: string
+        }
+        Update: {
+          colaborador_id?: string | null
+          created_at?: string
+          data?: string
+          id?: string
+          texto?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       registros_dia: {
         Row: {
           colaborador_id: string
