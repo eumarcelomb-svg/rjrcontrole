@@ -78,7 +78,7 @@ function Index() {
   const [backupNome, setBackupNome] = useState("");
   const [ocupado, setOcupado] = useState(false);
   const [backupPronto, setBackupPronto] = useState<string | null>(null);
-  const [mostrarTabela, setMostrarTabela] = useState(false);
+  const [mostrarTabela, setMostrarTabela] = useState(true);
   const [horasExtrasOpen, setHorasExtrasOpen] = useState(false);
   const arquivoBackup = useRef<HTMLInputElement>(null);
   const tabelaScroll = useRef<HTMLDivElement>(null);
