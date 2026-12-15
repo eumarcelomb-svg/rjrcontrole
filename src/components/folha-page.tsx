@@ -192,6 +192,54 @@ export function FolhaPage({ cols, marcas, horas, jornada, pontos, salarios, tipo
           <span className="text-muted-foreground">Total pago:</span> <strong className="text-base text-green-600">{fmtR(itens.filter(i => i.pago).reduce((acc, i) => acc + i.total, 0))}</strong>
         </div>
       </div>
+
+      {!diaria && (
+        <div className="space-y-3 rounded-lg border bg-card p-4 shadow-sm">
+          <h3 className="text-sm font-semibold">Cálculo de Extras por Função</h3>
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[500px] text-sm">
+              <thead>
+                <tr className="border-b text-left text-xs text-muted-foreground">
+                  <th className="py-2">Função</th>
+                  <th className="text-center">Colaboradores</th>
+                  <th className="text-right">Horas Extras 50%</th>
+                  <th className="text-right">Valor 50%</th>
+                  <th className="text-right">Horas Extras 100%</th>
+                  <th className="text-right">Valor 100%</th>
+                  <th className="text-right">Total Extras</th>
+                </tr>
+              </thead>
+              <tbody>
+                {Object.entries(
+                  itens.reduce((acc, item) => {
+                    const funcao = item.funcao || "Geral";
+                    if (!acc[funcao]) {
+                      acc[funcao] = { qtd: 0, e50: 0, v50: 0, e100: 0, v100: 0, total: 0 };
+                    }
+                    acc[funcao].qtd += 1;
+                    acc[funcao].e50 += item.e50 || 0;
+                    acc[funcao].v50 += item.v50 || 0;
+                    acc[funcao].e100 += item.e100 || 0;
+                    acc[funcao].v100 += item.v100 || 0;
+                    acc[funcao].total += (item.v50 || 0) + (item.v100 || 0);
+                    return acc;
+                  }, {} as Record<string, { qtd: number; e50: number; v50: number; e100: number; v100: number; total: number }>)
+                ).map(([funcao, dados]) => (
+                  <tr key={funcao} className="border-b">
+                    <td className="py-2 font-medium">{funcao}</td>
+                    <td className="text-center text-muted-foreground">{dados.qtd}</td>
+                    <td className="text-right">{fmtH(dados.e50)}</td>
+                    <td className="text-right">{fmtR(dados.v50)}</td>
+                    <td className="text-right">{fmtH(dados.e100)}</td>
+                    <td className="text-right">{fmtR(dados.v100)}</td>
+                    <td className="text-right font-semibold">{fmtR(dados.total)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
       <div className="overflow-x-auto">
         <table className="w-full min-w-[620px] text-sm">
           <thead><tr className="border-b text-left text-xs text-muted-foreground"><th className="py-2">Colaborador</th><th className="text-center">Status / Data Pag.</th><th className="text-right">{diaria ? "Dias trabalhados" : "Recebimento"}</th><th className="text-right">{diaria ? "Valor da diária" : "Tipo / Base"}</th><th className="text-right">{diaria ? "Datas trabalhadas" : "Sábado"}</th><th className="text-right">Faltas</th><th className="text-right">Total</th></tr></thead>
