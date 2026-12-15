@@ -79,6 +79,7 @@ function Index() {
   const [ocupado, setOcupado] = useState(false);
   const [backupPronto, setBackupPronto] = useState<string | null>(null);
   const [mostrarTabela, setMostrarTabela] = useState(false);
+  const [horasExtrasOpen, setHorasExtrasOpen] = useState(false);
   const arquivoBackup = useRef<HTMLInputElement>(null);
   const tabelaScroll = useRef<HTMLDivElement>(null);
   const colunaHoje = useRef<HTMLTableCellElement>(null);
@@ -261,7 +262,9 @@ function Index() {
       <Button variant="outline" size="sm" disabled={!loaded || ocupado} onClick={() => setEpiOpen(true)}><FileText /> Recebimento de EPI</Button>
       <Button variant="outline" size="sm" asChild><Link to="/dashboard"><BarChart3 /> Dashboard</Link></Button>
       <Button variant="outline" size="sm" asChild><Link to="/epi"><FileText /> Controle de EPI</Link></Button>
+      <Button variant="outline" size="sm" onClick={() => setHorasExtrasOpen(true)}><Clock /> Horas Extras (50% / 100%)</Button>
       <Button variant="outline" size="sm" asChild><Link to="/refeicoes"><Utensils /> Controle de refeições</Link></Button>
+      <Button variant="outline" size="sm" onClick={() => setHorasExtrasOpen(true)}><Clock /> Horas Extras (50% / 100%)</Button>
       <Button variant="outline" size="sm" disabled={!loaded || ocupado} onClick={() => setVtOpen(true)}><DollarSign /> Recebimento de VT</Button>
       <Button variant="outline" size="sm" disabled={!loaded || ocupado} onClick={prepararBackup}><Download /> Exportar backup JSON</Button>
       <Button variant="outline" size="sm" disabled={!loaded || ocupado} onClick={() => arquivoBackup.current?.click()}><Upload /> Restaurar backup JSON</Button>
