@@ -365,7 +365,7 @@ function Index() {
           </DropdownMenu>
         </div>
 
-        <div ref={tabelaScroll} className="overflow-auto rounded-md border bg-card">
+        {mostrarTabela && (<div ref={tabelaScroll} className="overflow-auto rounded-md border bg-card">
           <table className={`w-full border-collapse text-sm ${nomeCurto ? "min-w-max md:min-w-0" : ""}`}>
             <thead className="sticky top-0 z-10 bg-muted">
               <tr>
@@ -478,6 +478,7 @@ function Index() {
             </tfoot>
           </table>
         </div>
+      )}
         <p className="text-xs text-muted-foreground">{lista.length} colaborador(es) exibido(s) · {cols.filter((c) => c.ativo).length} ativo(s)</p>
       </main>
 
