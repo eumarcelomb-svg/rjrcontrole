@@ -78,6 +78,7 @@ function Index() {
   const [backupNome, setBackupNome] = useState("");
   const [ocupado, setOcupado] = useState(false);
   const [backupPronto, setBackupPronto] = useState<string | null>(null);
+  const [mostrarTabela, setMostrarTabela] = useState(true);
   const arquivoBackup = useRef<HTMLInputElement>(null);
   const tabelaScroll = useRef<HTMLDivElement>(null);
   const colunaHoje = useRef<HTMLTableCellElement>(null);
@@ -264,7 +265,9 @@ function Index() {
       <Button variant="outline" size="sm" disabled={!loaded || ocupado} onClick={() => setVtOpen(true)}><DollarSign /> Recebimento de VT</Button>
       <Button variant="outline" size="sm" disabled={!loaded || ocupado} onClick={prepararBackup}><Download /> Exportar backup JSON</Button>
       <Button variant="outline" size="sm" disabled={!loaded || ocupado} onClick={() => arquivoBackup.current?.click()}><Upload /> Restaurar backup JSON</Button>
-      <Button size="sm" onClick={() => setEdit({ id: crypto.randomUUID(), nome: "", cpf: "", funcao: "", ativo: true, tipoRecebimento: "quinzena" })}><Plus /> Colaborador</Button>
+            <Button size="sm" onClick={() => setEdit({ id: crypto.randomUUID(), nome: "", cpf: "", funcao: "", ativo: true, tipoRecebimento: "quinzena" })}><Plus /> Colaborador</Button>
+            <Button size="sm" variant={mostrarTabela ? "default" : "outline"} onClick={() => setMostrarTabela(!mostrarTabela)}><Columns3 /> {mostrarTabela ? "Ocultar tabela" : "Mostrar tabela"}</Button>
+            <Button size="sm" variant={mostrarTabela ? "default" : "outline"} onClick={() => setMostrarTabela(!mostrarTabela)}><Columns3 /> {mostrarTabela ? "Ocultar tabela" : "Mostrar tabela"}</Button>
     </>
   );
 
