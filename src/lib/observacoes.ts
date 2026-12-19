@@ -3,7 +3,7 @@ import { z } from "zod";
 
 export type Observacao = { id: string; data: string; colaborador_id: string | null; texto: string };
 
-const novaSchema = z.object({
+export const observacaoSchema = z.object({
   data: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   colaborador_id: z.string().uuid().nullable(),
   texto: z.string().trim().min(1, "Escreva a observação.").max(2000, "Máximo de 2000 caracteres."),
@@ -27,22 +27,15 @@ export async function listarObservacoes(filtro: { data?: string; colaboradorId?:
   return out;
 }
 
-/** Datas que têm observação do dia, para o indicador no cabeçalho. */
-export async function datasComObservacao(inicio: string, fim: string): Promise<Set<string>> {
-  const { data, error } = await supabase.from("observacoes").select("data").is("colaborador_id", null).gte("data", inicio).lte("data", fim).limit(1000);
-  if (error) return new Set();
-  return new Set((data ?? []).map((r) => r.data));
-}
-
 export async function salvarObservacao(input: unknown, id?: string) {
-  const v = novaSchema.parse(input);
+  const v = observacaoSchema.parse(input);
   const r = id
-    ? await supabase.from("observacoes").update({ texto: v.texto, data: v.data }).eq("id", id)
-    : await supabase.from("observacoes").insert(v);
+    ? await supabase.from("observacoes").update({ texto: v.texto, data: v.data }).eq("id", z.string().uuid().parse(id)).select("id").single()
+    : await supabase.from("observacoes").insert(v).select("id").single();
   if (r.error) throw new Error("Não foi possível salvar a observação.");
 }
 
 export async function excluirObservacao(id: string) {
-  const { error } = await supabase.from("observacoes").delete().eq("id", z.string().uuid().parse(id));
+  const { error } = await supabase.from("observacoes").delete().eq("id", z.string().uuid().parse(id)).select("id").single();
   if (error) throw new Error("Não foi possível excluir a observação.");
 }

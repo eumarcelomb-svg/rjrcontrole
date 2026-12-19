@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { carregar, sincronizar, restaurarBackup, type Estado } from "@/lib/nuvem";
 import { baixarBackup, contarRegistros, criarBackup, lerBackup } from "@/lib/backup";
-import { ChevronLeft, ChevronRight, CalendarX, Clock, Columns3, Copy, DollarSign, FileSpreadsheet, LogIn, LogOut, FileText, Pencil, Plus, Menu, Info, X, Search, UserX, UserCheck, Download, Upload, Trash2, Utensils, BarChart3 } from "lucide-react";
+import { ChevronLeft, ChevronRight, CalendarX, Clock, Columns3, Copy, DollarSign, FileSpreadsheet, LogIn, LogOut, FileText, Pencil, Plus, Menu, Info, X, Search, UserX, UserCheck, Download, Upload, Trash2, Utensils, BarChart3, MessageSquare } from "lucide-react";
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,6 +15,7 @@ import { exportPdf, exportXlsx } from "@/lib/exportar";
 import { EpiDialog } from "@/components/epi-dialog";
 import { PresencaManualDialog } from "@/components/presenca-manual-dialog";
 import { VtDialog } from "@/components/vt-dialog";
+import { ObservacoesDialog } from "@/components/observacoes-dialog";
 import { recebimentoColaborador } from "@/lib/folha";
 
 export const Route = createFileRoute("/")({
@@ -73,6 +74,7 @@ function Index() {
   const [epiOpen, setEpiOpen] = useState(false);
   const [presencaManualOpen, setPresencaManualOpen] = useState(false);
   const [vtOpen, setVtOpen] = useState(false);
+  const [observacaoAlvo, setObservacaoAlvo] = useState<{ data?: string; colaboradorId?: string; nome?: string } | null>(null);
   const [ficha, setFicha] = useState<Colaborador | null>(null);
   const [backupPendente, setBackupPendente] = useState<Estado | null>(null);
   const [backupNome, setBackupNome] = useState("");
@@ -386,6 +388,7 @@ function Index() {
                     >
                       <div>{WD[d.getDay()]}</div>
                       <div className="font-mono">{String(d.getDate()).padStart(2, "0")}</div>
+                      <button type="button" aria-label={`Observações do dia ${k}`} title="Observações do dia" className="inline-flex min-h-8 min-w-8 items-center justify-center rounded text-primary hover:bg-primary/10" onClick={() => setObservacaoAlvo({ data: k })}><MessageSquare className="h-3.5 w-3.5" /></button>
                       {k === hoje && <div className="text-[9px] font-bold text-primary">Hoje</div>}
                       {ehFeriado(d, jornada) ? <div className="text-[9px] text-primary">Feriado</div> : d.getDay() === 6 ? <div className="text-[9px] text-primary">50% após 12h</div> : d.getDay() === 0 && <div className="text-[9px] text-primary">Extra</div>}
                       {(() => {
@@ -535,7 +538,8 @@ function Index() {
         }}
       />
       <SalariosDialog open={salOpen} funcoes={funcoes} valor={salarios} onClose={() => setSalOpen(false)} onSave={(v) => { setSalarios(v); setSalOpen(false); }} />
-      <FichaDialog colab={ficha} periodo={titulo} r={ficha ? resumos.get(ficha.id) ?? null : null} recebimento={recebimento} onClose={() => setFicha(null)} onSalarios={() => { setFicha(null); setSalOpen(true); }} onEditar={(c) => { setFicha(null); setEdit(c); }} onExcluir={(c) => setRemover(c)} onAlternarVinculo={alternarVinculo} />
+      <ObservacoesDialog alvo={observacaoAlvo} onClose={() => setObservacaoAlvo(null)} />
+      <FichaDialog onObservacoes={(c) => { setFicha(null); setObservacaoAlvo({ colaboradorId: c.id, nome: c.nome }); }} colab={ficha} periodo={titulo} r={ficha ? resumos.get(ficha.id) ?? null : null} recebimento={recebimento} onClose={() => setFicha(null)} onSalarios={() => { setFicha(null); setSalOpen(true); }} onEditar={(c) => { setFicha(null); setEdit(c); }} onExcluir={(c) => setRemover(c)} onAlternarVinculo={alternarVinculo} />
       <Dialog open={!!remover} onOpenChange={(o) => !o && setRemover(null)}>
         <DialogContent>
           <DialogHeader><DialogTitle>Excluir colaborador desligado?</DialogTitle></DialogHeader>
@@ -774,7 +778,7 @@ function SalariosDialog({ open, funcoes, valor, onClose, onSave }: { open: boole
   );
 }
 
-function FichaDialog({ colab, periodo, r, recebimento, onClose, onSalarios, onEditar, onExcluir, onAlternarVinculo }: { colab: Colaborador | null; periodo: string; r: ReturnType<typeof resumo> | null; recebimento: ReturnType<typeof recebimentoColaborador> | null; onClose: () => void; onSalarios: () => void; onEditar: (c: Colaborador) => void; onExcluir: (c: Colaborador) => void; onAlternarVinculo: (c: Colaborador) => void }) {
+function FichaDialog({ onObservacoes, colab, periodo, r, recebimento, onClose, onSalarios, onEditar, onExcluir, onAlternarVinculo }: { onObservacoes: (c: Colaborador) => void; colab: Colaborador | null; periodo: string; r: ReturnType<typeof resumo> | null; recebimento: ReturnType<typeof recebimentoColaborador> | null; onClose: () => void; onSalarios: () => void; onEditar: (c: Colaborador) => void; onExcluir: (c: Colaborador) => void; onAlternarVinculo: (c: Colaborador) => void }) {
   const pixInput = useRef<HTMLInputElement>(null);
   const copiarPix = async () => {
     const chave = colab?.chave_pix?.trim();
@@ -799,6 +803,7 @@ function FichaDialog({ colab, periodo, r, recebimento, onClose, onSalarios, onEd
           <p className="text-xs text-muted-foreground">{fmtCpf(colab.cpf)} · {colab.funcao} · {periodo}</p>
           <div className="flex items-center justify-between gap-2">
             <span className="text-sm text-muted-foreground">{colab.ativo ? "Ativo" : "Desligado"}</span>
+            <Button variant="outline" size="sm" onClick={() => onObservacoes(colab)}><MessageSquare /> Observações</Button>
             <Button variant="outline" size="sm" onClick={() => onAlternarVinculo(colab)}>{colab.ativo ? <UserX /> : <UserCheck />}{colab.ativo ? "Desligar" : "Readmitir"}</Button>
           </div>
           <div className="space-y-1.5">
