@@ -29,6 +29,13 @@ describe("detalhamento salvo dos PDFs da folha", () => {
     expect(detalhesExtrasFolha(item).reduce((t, e) => t + e.valor, 0)).toBe(170);
     expect(item.v50 + item.v100).toBe(170);
   });
+  it("não duplica ajustes já misturados às extras em fechamentos antigos", () => {
+    const ajuste = { data_pagamento: "2026-11-20", colaborador_id: id, colaborador_nome: col.nome, periodo_inicio: "2026-11-02", periodo_fim: "2026-11-08", horas50: 4, horas100: 1, motivo: "Correção" };
+    const item = calcularFolha("2026-11-20", [col], marcas, {}, { feriados: [] }, pontos, salarios, [ajuste]).itens[0];
+    if (!item) throw new Error("Item não calculado");
+    const antigo = { ...item, extrasDias: [...(item.extrasDias ?? []), { data: "2026-11-02", horas: 4, pct: 50, valor: 60 }, { data: "2026-11-02", horas: 1, pct: 100, valor: 20 }] };
+    expect(detalhesExtrasFolha(antigo).reduce((t, e) => t + e.valor, 0)).toBe(170);
+  });
   it("preserva totais de fechamentos antigos sem inventar datas", () => {
     const item = { colaborador_id: id, nome: col.nome, funcao: col.funcao, salario: 2200, base: 1100, e50: 2, e100: 3, v50: 30, v100: 60, faltas: 0, total: 1190 };
     const detalhes = detalhesExtrasFolha(item);

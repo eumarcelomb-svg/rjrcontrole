@@ -11,14 +11,30 @@ export function detalhesExtrasFolha(item: ItemFolha): DetalheExtraFolha[] {
   const linhas: DetalheExtraFolha[] = [];
   const preco50 = item.e50 > 0 ? item.v50 / item.e50 : 0;
   const preco100 = item.e100 > 0 ? item.v100 / item.e100 : 0;
+  const ajustes = [...(item.ajustes ?? [])].sort((a, b) => a.periodo_inicio.localeCompare(b.periodo_inicio));
+  const linhasAjustes = ajustes.flatMap((a) => {
+    const detalhes: DetalheExtraFolha[] = [];
+    const periodo = a.periodo_inicio === a.periodo_fim ? br(a.periodo_inicio) : `${br(a.periodo_inicio)} a ${br(a.periodo_fim)}`;
+    if (a.horas50 > 0) detalhes.push({ periodo, descricao: `Ajuste anterior: ${a.motivo}`, horas: a.horas50, pct: item.pct50 ?? 50, valor: a.horas50 * preco50 });
+    if (a.horas100 > 0) detalhes.push({ periodo, descricao: `Ajuste anterior: ${a.motivo}`, horas: a.horas100, pct: item.pct100 ?? 100, valor: a.horas100 * preco100 });
+    return detalhes;
+  });
+  // Alguns fechamentos antigos já misturavam ajustes em extrasDias. Detecta esse formato pelos totais salvos.
+  const valorAjustes = linhasAjustes.reduce((t, e) => t + e.valor, 0);
+  const valorExtras = (item.extrasDias ?? []).reduce((t, e) => t + e.valor, 0);
+  const ajustesJaIncluidos = valorAjustes > 0 && Math.abs(valorExtras - item.v50 - item.v100) < 0.01;
+  const duplicacoes = new Map<string, number>();
+  if (ajustesJaIncluidos) for (const a of ajustes) {
+    if (a.horas50 > 0) duplicacoes.set(`${a.periodo_inicio}|${a.horas50}|50`, (duplicacoes.get(`${a.periodo_inicio}|${a.horas50}|50`) ?? 0) + 1);
+    if (a.horas100 > 0) duplicacoes.set(`${a.periodo_inicio}|${a.horas100}|100`, (duplicacoes.get(`${a.periodo_inicio}|${a.horas100}|100`) ?? 0) + 1);
+  }
   for (const e of [...(item.extrasDias ?? [])].sort((a, b) => a.data.localeCompare(b.data))) {
+    const chave = `${e.data}|${e.horas}|${e.pct}`;
+    const quantidade = duplicacoes.get(chave) ?? 0;
+    if (quantidade > 0) { duplicacoes.set(chave, quantidade - 1); continue; }
     linhas.push({ periodo: br(e.data), descricao: `Extra ${e.pct}% registrada na frequência`, horas: e.horas, pct: e.pct, valor: e.valor });
   }
-  for (const a of [...(item.ajustes ?? [])].sort((a, b) => a.periodo_inicio.localeCompare(b.periodo_inicio))) {
-    for (const [horas, pct, preco] of [[a.horas50, item.pct50 ?? 50, preco50], [a.horas100, item.pct100 ?? 100, preco100]]) {
-      if (horas !== undefined && pct !== undefined && preco !== undefined && horas > 0) linhas.push({ periodo: a.periodo_inicio === a.periodo_fim ? br(a.periodo_inicio) : `${br(a.periodo_inicio)} a ${br(a.periodo_fim)}`, descricao: `Ajuste anterior: ${a.motivo}`, horas, pct, valor: horas * preco });
-    }
-  }
+  linhas.push(...linhasAjustes);
   // Fechamentos antigos não guardavam datas diárias. Preserve seus totais sem inventar datas.
   if (item.extrasDias === undefined) {
     const h50 = Math.max(0, item.e50 - (item.ajustes ?? []).reduce((t, a) => t + a.horas50, 0));

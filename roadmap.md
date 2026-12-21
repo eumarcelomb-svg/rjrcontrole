@@ -22,3 +22,4 @@
 - [x] Criar página de controle de EPI, registrar e editar entregas no Supabase, filtrar histórico e verificar gravação e leitura no computador e celular.- [x] Criar dashboard de gestão com absenteísmo, presença, extras e custos por período.
 
 - [x] Disponibilizar anotações por dia e colaborador e verificar gravação, edição e exclusão.
+- [x] Incluir extras anteriores pela ficha do colaborador e baixar o demonstrativo individual da folha fechada no mesmo modal.

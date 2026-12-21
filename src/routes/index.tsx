@@ -16,7 +16,7 @@ import { EpiDialog } from "@/components/epi-dialog";
 import { PresencaManualDialog } from "@/components/presenca-manual-dialog";
 import { VtDialog } from "@/components/vt-dialog";
 import { ObservacoesDialog } from "@/components/observacoes-dialog";
-import { recebimentoColaborador } from "@/lib/folha";
+import { FichaFolha } from "@/components/ficha-folha";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -204,7 +204,6 @@ function Index() {
   const totalDia = (dia: string, s: Status) => lista.filter((c) => marcas[`${c.id}|${dia}`] === s).length;
   const report = () => ({ titulo, dias, colaboradores: lista, marcas, horas, jornada, pontos });
   const resumos = useMemo(() => new Map(cols.map((c) => [c.id, resumo(c.id, c.funcao, dias, marcas, horas, jornada, pontos, salarios, c.salario)])), [cols, dias, marcas, horas, jornada, pontos, salarios]);
-  const recebimento = useMemo(() => ficha ? recebimentoColaborador(ref, ficha, marcas, horas, jornada, pontos, salarios) : null, [ref, ficha, marcas, horas, jornada, pontos, salarios]);
   const somaH = (id: string) => resumos.get(id)?.normais ?? 0;
   const somaE = (id: string) => { const r = resumos.get(id); return r ? r.e50 + r.e100 : 0; };
   const totH = lista.reduce((a, c) => a + somaH(c.id), 0);
@@ -539,7 +538,7 @@ function Index() {
       />
       <SalariosDialog open={salOpen} funcoes={funcoes} valor={salarios} onClose={() => setSalOpen(false)} onSave={(v) => { setSalarios(v); setSalOpen(false); }} />
       <ObservacoesDialog alvo={observacaoAlvo} onClose={() => setObservacaoAlvo(null)} />
-      <FichaDialog onObservacoes={(c) => { setFicha(null); setObservacaoAlvo({ colaboradorId: c.id, nome: c.nome }); }} colab={ficha} periodo={titulo} r={ficha ? resumos.get(ficha.id) ?? null : null} recebimento={recebimento} onClose={() => setFicha(null)} onSalarios={() => { setFicha(null); setSalOpen(true); }} onEditar={(c) => { setFicha(null); setEdit(c); }} onExcluir={(c) => setRemover(c)} onAlternarVinculo={alternarVinculo} />
+      <FichaDialog onObservacoes={(c) => { setFicha(null); setObservacaoAlvo({ colaboradorId: c.id, nome: c.nome }); }} colab={ficha} periodo={titulo} r={ficha ? resumos.get(ficha.id) ?? null : null} referencia={ref} marcas={marcas} horas={horas} jornada={jornada} pontos={pontos} salarios={salarios} onAbrirFolha={() => { setFicha(null); void abrirFolha(); }} onClose={() => setFicha(null)} onSalarios={() => { setFicha(null); setSalOpen(true); }} onEditar={(c) => { setFicha(null); setEdit(c); }} onExcluir={(c) => setRemover(c)} onAlternarVinculo={alternarVinculo} />
       <Dialog open={!!remover} onOpenChange={(o) => !o && setRemover(null)}>
         <DialogContent>
           <DialogHeader><DialogTitle>Excluir colaborador desligado?</DialogTitle></DialogHeader>
@@ -778,7 +777,7 @@ function SalariosDialog({ open, funcoes, valor, onClose, onSave }: { open: boole
   );
 }
 
-function FichaDialog({ onObservacoes, colab, periodo, r, recebimento, onClose, onSalarios, onEditar, onExcluir, onAlternarVinculo }: { onObservacoes: (c: Colaborador) => void; colab: Colaborador | null; periodo: string; r: ReturnType<typeof resumo> | null; recebimento: ReturnType<typeof recebimentoColaborador> | null; onClose: () => void; onSalarios: () => void; onEditar: (c: Colaborador) => void; onExcluir: (c: Colaborador) => void; onAlternarVinculo: (c: Colaborador) => void }) {
+function FichaDialog({ onObservacoes, colab, periodo, r, referencia, marcas, horas, jornada, pontos, salarios, onAbrirFolha, onClose, onSalarios, onEditar, onExcluir, onAlternarVinculo }: { onObservacoes: (c: Colaborador) => void; colab: Colaborador | null; periodo: string; r: ReturnType<typeof resumo> | null; referencia: Date; marcas: Marcas; horas: Horas; jornada: Jornada; pontos: Pontos; salarios: Salarios; onAbrirFolha: () => void; onClose: () => void; onSalarios: () => void; onEditar: (c: Colaborador) => void; onExcluir: (c: Colaborador) => void; onAlternarVinculo: (c: Colaborador) => void }) {
   const pixInput = useRef<HTMLInputElement>(null);
   const copiarPix = async () => {
     const chave = colab?.chave_pix?.trim();
@@ -841,10 +840,7 @@ function FichaDialog({ onObservacoes, colab, periodo, r, recebimento, onClose, o
                 </ul>
               )}
             </div>
-            {recebimento && <>
-              <div className="flex justify-between pt-3 text-base font-bold"><span>Total a receber no período</span><span className="font-mono text-primary">{fmtR(recebimento.total)}</span></div>
-              <p className="pt-1 text-xs text-muted-foreground">Quinzena {new Date(`${recebimento.inicio}T12:00:00`).toLocaleDateString("pt-BR")} a {new Date(`${recebimento.fim}T12:00:00`).toLocaleDateString("pt-BR")} · pagamento {new Date(`${recebimento.dataPagamento}T12:00:00`).toLocaleDateString("pt-BR")}</p>
-            </>}
+            <FichaFolha colab={colab} referencia={referencia} marcas={marcas} horas={horas} jornada={jornada} pontos={pontos} salarios={salarios} onAbrirFolha={onAbrirFolha} />
           </div>
           {!r.salario && <p className="text-xs text-absent">Informe o salário da função para calcular os valores.</p>}
           <DialogFooter className="flex-wrap gap-2">{colab && !colab.ativo && <Button variant="destructive" onClick={() => onExcluir(colab)}><Trash2 /> Excluir</Button>}{colab && <Button variant="outline" onClick={() => onEditar(colab)}><Pencil /> Editar colaborador / salário</Button>}<Button variant="outline" onClick={onSalarios}>Salários por função</Button><Button onClick={onClose}>Fechar</Button></DialogFooter>

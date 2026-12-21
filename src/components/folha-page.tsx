@@ -8,7 +8,7 @@ import { excluirAjusteFolha, listarAjustesFolha, excluirFechamento, listarFecham
 import type { AjusteFolha } from "@/lib/ajustes-folha";
 import { AjusteFolhaForm } from "@/components/ajuste-folha-form";
 import { FolhaPdfActions } from "@/components/folha-pdf-actions";
-import { criarPdfFolha, baixarPdfFolha } from "@/lib/folha-pdf";
+import { criarPdfFolha, baixarPdfFolha, detalhesExtrasFolha } from "@/lib/folha-pdf";
 import { BuscaExtrasFolhaForm } from "@/components/busca-extras-folha-form";
 
 const br = (s: string) => s.split("-").reverse().join("/");
@@ -139,42 +139,15 @@ export function FolhaPage({ cols, marcas, horas, jornada, pontos, salarios, tipo
                     <div><span className="text-xs text-muted-foreground block">Horas extras 100%</span><b>{fmtH(i.e100)} ({fmtR(i.v100)})</b></div>
                     <div><span className="text-xs text-muted-foreground block">Faltas / Descontos</span><b className="text-destructive">{i.faltas} {i.descontoFaltas ? `(-${fmtR(i.descontoFaltas)})` : ""}</b></div>
                   </div>
-                  {(() => {
-                    const extrasList = [...(i.extrasDias ?? []), ...((i.ajustes ?? []).flatMap(a => {
-                      const itensAjuste: { data: string; horas: number; pct: number; valor: number }[] = [];
-                      if (a.horas50 > 0) itensAjuste.push({ data: a.periodo_inicio, horas: a.horas50, pct: i.pct50 ?? 50, valor: 0 });
-                      if (a.horas100 > 0) itensAjuste.push({ data: a.periodo_inicio, horas: a.horas100, pct: i.pct100 ?? 100, valor: 0 });
-                      return itensAjuste;
-                    }))];
-                    return (
-                      <div className="rounded border p-3 bg-card space-y-2 text-xs">
-                        <div className="font-semibold text-foreground">Detalhamento das Extras por Data</div>
-                        {i.extrasDias && i.extrasDias.length > 0 ? (
-                          <div className="space-y-1">
-                            {i.extrasDias.map((e, idx) => (
-                              <div key={idx} className="flex justify-between border-b pb-1 last:border-0">
-                                <span>Data: <b>{br(e.data)}</b> ({e.pct}%)</span>
-                                <span>{fmtH(e.horas)} · <b>{fmtR(e.valor)}</b></span>
-                              </div>
-                            ))}
-                          </div>
-                        ) : (
-                          <p className="text-muted-foreground">Nenhuma extra diária registrada na frequência para este colaborador.</p>
-                        )}
-                        {i.ajustes && i.ajustes.length > 0 && (
-                          <div className="mt-2 pt-2 border-t space-y-1">
-                            <div className="font-semibold text-foreground">Ajustes/Extras Manuais</div>
-                            {i.ajustes.map((a, idx) => (
-                              <div key={idx} className="flex justify-between border-b pb-1 last:border-0">
-                                <span>{a.periodo_inicio === a.periodo_fim ? br(a.periodo_inicio) : `${br(a.periodo_inicio)} a ${br(a.periodo_fim)}`} · {a.motivo}</span>
-                                <span>50%: {fmtH(a.horas50)} | 100%: {fmtH(a.horas100)}</span>
-                              </div>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })()}
+                  <div className="rounded border p-3 bg-card space-y-2 text-xs">
+                    <div className="font-semibold text-foreground">Detalhamento das Extras por Data</div>
+                    {detalhesExtrasFolha(i).length ? <div className="space-y-1">
+                      {detalhesExtrasFolha(i).map((e, idx) => <div key={`${e.periodo}-${e.descricao}-${idx}`} className="flex flex-wrap justify-between gap-2 border-b pb-1 last:border-0">
+                        <span><b>{e.periodo}</b> · {e.descricao} ({e.pct}%)</span>
+                        <span>{fmtH(e.horas)} · <b>{fmtR(e.valor)}</b></span>
+                      </div>)}
+                    </div> : <p className="text-muted-foreground">Nenhuma hora extra registrada para este colaborador.</p>}
+                  </div>
                 </div>
               )}
             </div>

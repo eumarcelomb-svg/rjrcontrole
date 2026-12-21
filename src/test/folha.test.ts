@@ -37,11 +37,17 @@ describe("total quinzenal no card do colaborador", () => {
     expect(receber(new Date(2026, 10, 24))).toEqual(segundaQuinzena);
     expect(receber(new Date(2026, 10, 30))).toEqual(segundaQuinzena);
   });
-  it("inicia nova quinzena apenas na mudança de período, preservando a base de 50%", () => {
-    expect(receber(new Date(2026, 11, 1))).toEqual({ dataPagamento: "2026-12-20", inicio: "2026-12-01", fim: "2026-12-15", total: 1100 });
+  it("inicia nova quinzena apenas na mudança de período, preservando a base de 50% e a extra de 01/12", () => {
+    expect(receber(new Date(2026, 11, 1))).toEqual({ dataPagamento: "2026-12-20", inicio: "2026-12-01", fim: "2026-12-15", total: 1115 });
   });
   it("a segunda quinzena de dezembro é paga em 05 de janeiro", () => {
     expect(receber(new Date(2026, 11, 31))).toEqual({ dataPagamento: "2027-01-05", inicio: "2026-12-16", fim: "2026-12-31", total: 1100 });
+  });
+  it("inclui extras anteriores no card somente no pagamento escolhido", () => {
+    const anterior = ajuste("2026-10-05", "2026-10-05", 2, 1);
+    const comAjuste = recebimentoColaborador(new Date(2026, 10, 3), col, {}, {}, { feriados: [] }, {}, salarios, [anterior]);
+    expect(comAjuste).toEqual({ dataPagamento: "2026-11-20", inicio: "2026-11-01", fim: "2026-11-15", total: 1150 });
+    expect(recebimentoColaborador(new Date(2026, 10, 16), col, {}, {}, { feriados: [] }, {}, salarios, [anterior]).total).toBe(1100);
   });
 });
 
