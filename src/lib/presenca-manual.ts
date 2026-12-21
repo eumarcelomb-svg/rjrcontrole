@@ -1,9 +1,9 @@
 import { ordenarColaboradores, type Colaborador } from "./frequencia";
-import logoAsset from "@/assets/rjr-logo-oficial.png.asset.json";
+import { rjrLogoUrl } from "./rjr-logo";
 
 async function carregarLogo(): Promise<{ src: string; w: number; h: number } | null> {
   try {
-    const blob = await fetch(logoAsset.url).then((r) => r.blob());
+    const blob = await fetch(rjrLogoUrl).then((r) => r.blob());
     const src = await new Promise<string>((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result as string); fr.onerror = rej; fr.readAsDataURL(blob); });
     const img = new Image();
     await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = src; });

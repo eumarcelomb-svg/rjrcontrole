@@ -8,7 +8,7 @@ import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMe
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import logo from "@/assets/rjr-logo-oficial.png.asset.json";
+import { rjrLogoUrl } from "@/lib/rjr-logo";
 import { calcPonto, ehFeriado, extrasDia, fimDia, fmtH, horasDia, jornadaDia, loadVisao, resumo, saveVisao, fmtR, SALARIOS_PADRAO, VISAO_PADRAO, type Visao, type Salarios, type Horas, type Jornada, type Ponto, type Pontos } from "@/lib/frequencia";
 import { addDays, fmtCpf, iso, mondayOf, ordenarColaboradores, padCpf, type Colaborador, type Marcas, type Status } from "@/lib/frequencia";
 import { exportPdf, exportXlsx } from "@/lib/exportar";
@@ -258,7 +258,7 @@ function Index() {
       <Button variant="outline" size="sm" onClick={() => setSalOpen(true)}><DollarSign /> Salários</Button>
       <Button variant="outline" size="sm" disabled={!loaded || ocupado} onClick={() => void abrirFolha()}><DollarSign /> Fechamento da folha</Button>
       <Button variant="outline" size="sm" onClick={() => exportXlsx(report())}><FileSpreadsheet /> Excel</Button>
-      <Button variant="outline" size="sm" onClick={() => exportPdf(report(), logo.url)}><FileText /> PDF</Button>
+      <Button variant="outline" size="sm" onClick={() => exportPdf(report(), rjrLogoUrl)}><FileText /> PDF</Button>
       <Button variant="outline" size="sm" disabled={!loaded || ocupado} onClick={() => setPresencaManualOpen(true)}><FileText /> Presença manual</Button>
       <Button variant="outline" size="sm" disabled={!loaded || ocupado} onClick={() => setEpiOpen(true)}><FileText /> Recebimento de EPI</Button>
       <Button variant="outline" size="sm" asChild><Link to="/dashboard"><BarChart3 /> Dashboard</Link></Button>
@@ -279,7 +279,7 @@ function Index() {
       <header className="border-b bg-card">
         <div className="mx-auto grid max-w-[1600px] grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-2 md:flex md:flex-wrap md:gap-4">
           <div className="mr-auto min-w-0">
-            <img src={logo.url} alt="RJR Construção Naval" width={1133} height={757} className="h-14 w-auto max-w-full shrink-0 object-contain md:h-16" />
+            <img src={rjrLogoUrl} alt="RJR Construção Naval" width={1133} height={757} className="h-14 w-auto max-w-full shrink-0 object-contain md:h-16" />
             <h1 className="sr-only">Lista de Presença — Colaboradores</h1>
           </div>
           <Button variant="outline" size="icon" className="shrink-0 md:hidden" onClick={() => setMenuOpen(true)} aria-label="Abrir menu"><Menu /></Button>

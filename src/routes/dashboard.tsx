@@ -10,7 +10,7 @@ import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/
 import { carregar } from "@/lib/nuvem";
 import { calcularDashboard } from "@/lib/dashboard";
 import { fmtH, fmtR, iso } from "@/lib/frequencia";
-import logo from "@/assets/rjr-logo-oficial.png.asset.json";
+import { rjrLogoUrl } from "@/lib/rjr-logo";
 
 const q = queryOptions({ queryKey: ["frequencia-dashboard"], queryFn: carregar, staleTime: 0, retry: 2 });
 
@@ -60,7 +60,7 @@ function Dashboard() {
   ] : [];
   return <main className="mx-auto max-w-7xl space-y-6 p-4 md:p-6">
     <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
-      <div className="flex min-w-0 items-center gap-3"><img src={logo.url} alt="RJR Construção Naval" className="h-9 w-auto shrink-0 md:h-11" /><h1 className="truncate text-lg font-bold md:text-2xl">Dashboard de gestão</h1></div>
+      <div className="flex min-w-0 items-center gap-3"><img src={rjrLogoUrl} alt="RJR Construção Naval" className="h-9 w-auto shrink-0 md:h-11" /><h1 className="truncate text-lg font-bold md:text-2xl">Dashboard de gestão</h1></div>
       <Button variant="outline" size="sm" asChild><Link to="/"><ArrowLeft />Frequência</Link></Button>
     </header>
     <div className="flex flex-col gap-3 sm:flex-row sm:items-end">

@@ -23,3 +23,4 @@
 
 - [x] Disponibilizar anotações por dia e colaborador e verificar gravação, edição e exclusão.
 - [x] Incluir extras anteriores pela ficha do colaborador e baixar o demonstrativo individual da folha fechada no mesmo modal.
+- [x] Corrigir o carregamento da logo nas telas e PDFs quando o app é aberto pela Vercel.

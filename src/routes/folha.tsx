@@ -7,7 +7,7 @@ import { FolhaPage } from "@/components/folha-page";
 import { carregar } from "@/lib/nuvem";
 import { colaboradoresDaFolha } from "@/lib/folha";
 import { reportLovableError } from "@/lib/lovable-error-reporting";
-import logo from "@/assets/rjr-logo-oficial.png.asset.json";
+import { rjrLogoUrl } from "@/lib/rjr-logo";
 
 const folhaQuery = queryOptions({ queryKey: ["frequencia-folha"], queryFn: carregar, staleTime: 0, retry: 2 });
 
@@ -62,7 +62,7 @@ function FechamentoFolha() {
   return <div className="min-h-screen bg-background text-foreground">
     <header className="border-b bg-card">
       <div className="mx-auto grid max-w-[1600px] grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-2 sm:px-6">
-        <img src={logo.url} alt="RJR Construção Naval" width={1133} height={757} className="h-14 w-auto max-w-full shrink-0 object-contain md:h-16" />
+        <img src={rjrLogoUrl} alt="RJR Construção Naval" width={1133} height={757} className="h-14 w-auto max-w-full shrink-0 object-contain md:h-16" />
         <h1 className="sr-only">Fechamento da folha</h1>
         <Button variant="outline" className="shrink-0 col-start-2 row-start-1" asChild><Link to="/"><ArrowLeft />Frequência</Link></Button>
       </div>
