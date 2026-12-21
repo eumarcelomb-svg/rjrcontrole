@@ -13,9 +13,9 @@ import { BuscaExtrasFolhaForm } from "@/components/busca-extras-folha-form";
 
 const br = (s: string) => s.split("-").reverse().join("/");
 
-type Props = { cols: Colaborador[]; marcas: Marcas; horas: Horas; jornada: Jornada; pontos: Pontos; salarios: Salarios; tipoFolha: TipoFolha };
+type Props = { cols: Colaborador[]; marcas: Marcas; horas: Horas; jornada: Jornada; pontos: Pontos; salarios: Salarios; tipoFolha: TipoFolha; funcao: string; onFuncaoChange: (funcao: string) => void };
 
-export function FolhaPage({ cols, marcas, horas, jornada, pontos, salarios, tipoFolha }: Props) {
+export function FolhaPage({ cols, marcas, horas, jornada, pontos, salarios, tipoFolha, funcao, onFuncaoChange }: Props) {
   const diaria = tipoFolha === "diaria";
   const [data, setData] = useState(() => proximoPagamento(new Date()));
   const [removerSemExtras, setRemoverSemExtras] = useState(true);
@@ -44,7 +44,10 @@ export function FolhaPage({ cols, marcas, horas, jornada, pontos, salarios, tipo
   useEffect(() => { void recarregar().catch(() => {}); }, []);
   const jaFechado = hist.find((f) => f.data_pagamento === data);
   const itens = ver ? ver.itens : folha.itens;
-  const ajustesVisiveis = ver ? ver.itens.flatMap((i) => i.ajustes ?? []) : ajustes.filter((a) => a.data_pagamento === data);
+  const funcoes = [...new Set([...itens.map((i) => i.funcao), ...(!ver ? cols.map((c) => c.funcao) : []), ...(funcao ? [funcao] : [])])].sort((a, b) => a.localeCompare(b, "pt-BR"));
+  const itensVisiveis = funcao ? itens.filter((i) => i.funcao === funcao) : itens;
+  const ajustesDaFolha = ver ? ver.itens.flatMap((i) => i.ajustes ?? []) : ajustes.filter((a) => a.data_pagamento === data);
+  const ajustesVisiveis = funcao ? ajustesDaFolha.filter((a) => (ver ? ver.itens : cols).some((c) => ("colaborador_id" in c ? c.colaborador_id : c.id) === a.colaborador_id && c.funcao === funcao)) : ajustesDaFolha;
 
   async function fechar() {
     if (carregando || erroCarga || editando !== undefined) return;
@@ -87,6 +90,17 @@ export function FolhaPage({ cols, marcas, horas, jornada, pontos, salarios, tipo
       </div>}
       {carregando && <p className="text-sm text-muted-foreground">Carregando fechamentos e ajustes…</p>}
       {erroCarga && <div role="alert" className="space-y-2 text-sm text-destructive"><p>{erroCarga}</p><Button variant="outline" onClick={() => void recarregar().catch(() => {})}><RotateCw />Tentar novamente</Button></div>}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+        <label className="space-y-1 text-sm font-medium">Filtrar por função
+          <select aria-label="Filtrar por função" className="block h-9 w-full rounded-md border bg-background px-2 text-sm sm:w-64" value={funcao} onChange={(e) => onFuncaoChange(e.target.value)}>
+            <option value="">Todas as funções</option>
+            {funcoes.map((f) => <option key={f} value={f}>{f || "Sem função"}</option>)}
+          </select>
+        </label>
+        <p className="text-sm text-muted-foreground">Exibindo {itensVisiveis.length} de {itens.length} colaboradores.</p>
+      </div>
+      {funcao && <p className="text-sm text-muted-foreground">Filtro apenas de visualização. O fechamento e o PDF completo continuam incluindo todas as funções. Total da função: <strong>{fmtR(itensVisiveis.reduce((total, i) => total + i.total, 0))}</strong>.</p>}
+      {funcao && !itensVisiveis.length && <p role="status" className="text-sm text-muted-foreground">Nenhum colaborador desta função na folha exibida.</p>}
       {ver && <div className="space-y-4 rounded-lg border bg-card p-4 shadow-sm">
         <div className="flex items-center justify-between text-sm">
           <span>Fechamento salvo de <b>{br(ver.data_pagamento)}</b> · período {br(ver.periodo_inicio)} a {br(ver.periodo_fim)}</span>
@@ -95,7 +109,7 @@ export function FolhaPage({ cols, marcas, horas, jornada, pontos, salarios, tipo
         <FolhaPdfActions key={`${ver.id}-${ver.created_at}`} fechamento={ver} />
         <div className="space-y-6 pt-4 border-t">
           <h3 className="text-base font-bold">Demonstrativos de Pagamento (Holerites)</h3>
-          {ver.itens.map((i) => (
+          {itensVisiveis.map((i) => (
             <div key={i.colaborador_id} className="rounded-lg border bg-background p-4 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
@@ -184,7 +198,7 @@ export function FolhaPage({ cols, marcas, horas, jornada, pontos, salarios, tipo
               </thead>
               <tbody>
                 {Object.entries(
-                  itens.reduce((acc, item) => {
+                  itensVisiveis.reduce((acc, item) => {
                     const funcao = item.funcao || "Geral";
                     if (!acc[funcao]) {
                       acc[funcao] = { qtd: 0, e50: 0, v50: 0, e100: 0, v100: 0, total: 0 };
@@ -216,7 +230,7 @@ export function FolhaPage({ cols, marcas, horas, jornada, pontos, salarios, tipo
       <div className="overflow-x-auto">
         <table className="w-full min-w-[620px] text-sm">
           <thead><tr className="border-b text-left text-xs text-muted-foreground"><th className="py-2">Colaborador</th><th className="text-center">Status / Data Pag.</th><th className="text-right">{diaria ? "Dias trabalhados" : "Recebimento"}</th><th className="text-right">{diaria ? "Valor da diária" : "Tipo / Base"}</th><th className="text-right">{diaria ? "Datas trabalhadas" : "Sábado"}</th><th className="text-right">Faltas</th><th className="text-right">Total</th></tr></thead>
-          <tbody>{itens.map((i) => {
+          <tbody>{itensVisiveis.map((i) => {
             const tipoRec = i.tipoRecebimento === "diaria" ? "Diária" : "Quinzenal";
             return <tr key={i.colaborador_id} className="border-b">
               <td className="py-2"><div className="font-medium">{i.nome}</div><div className="text-xs text-muted-foreground">{i.funcao}</div></td>

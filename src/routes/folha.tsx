@@ -13,6 +13,7 @@ const folhaQuery = queryOptions({ queryKey: ["frequencia-folha"], queryFn: carre
 
 export const Route = createFileRoute("/folha")({
   ssr: false,
+  validateSearch: (search): { funcao?: string } => typeof search["funcao"] === "string" && search["funcao"] ? { funcao: search["funcao"] } : {},
   loader: ({ context }) => context.queryClient.ensureQueryData(folhaQuery),
   head: () => ({
     meta: [
@@ -55,6 +56,9 @@ function FolhaError({ error, reset }: ErrorComponentProps) {
 
 function FechamentoFolha() {
   const { data } = useSuspenseQuery(folhaQuery);
+  const { funcao = "" } = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const mudarFuncao = (valor: string) => { void navigate({ search: (prev) => { const { funcao: _anterior, ...restante } = prev; return { ...restante, ...(valor ? { funcao: valor } : {}) }; }, replace: true, resetScroll: false }); };
   const [tipoFolha, setTipoFolha] = useState<"quinzenal" | "diaria">("quinzenal");
   const colsQuinzenal = useMemo(() => colaboradoresDaFolha(data.cols, "quinzenal"), [data.cols]);
   const colsDiaria = useMemo(() => colaboradoresDaFolha(data.cols, "diaria"), [data.cols]);
@@ -77,9 +81,9 @@ function FechamentoFolha() {
         </Button>
       </div>
       {tipoFolha === "quinzenal" ? (
-        <FolhaPage key="quinzenal" {...data} cols={colsQuinzenal} tipoFolha="quinzenal" />
+        <FolhaPage key="quinzenal" {...data} cols={colsQuinzenal} tipoFolha="quinzenal" funcao={funcao} onFuncaoChange={mudarFuncao} />
       ) : (
-        <FolhaPage key="diaria" {...data} cols={colsDiaria} tipoFolha="diaria" />
+        <FolhaPage key="diaria" {...data} cols={colsDiaria} tipoFolha="diaria" funcao={funcao} onFuncaoChange={mudarFuncao} />
       )}
     </main>
   </div>;
