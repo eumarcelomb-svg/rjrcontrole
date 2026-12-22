@@ -597,6 +597,11 @@ function ColabDialog({ colab, funcoes, onClose, onSave }: { colab: Colaborador |
               <Input inputMode="decimal" placeholder="Ex: 150.00" value={f.valorDiaria ?? ""} onChange={(e) => { const v = e.target.value.replace(",", "."); setF({ ...f, valorDiaria: v.trim() === "" ? undefined : Number(v) }); }} />
             </label>
           )}
+          {f.criado_em && (
+            <div className="text-xs text-muted-foreground mb-2">
+              Cadastrado em: {new Date(f.criado_em).toLocaleDateString("pt-BR")}
+            </div>
+          )}
           <label className="block text-sm">Salário mensal próprio (R$)
             <Input inputMode="decimal" placeholder="Vazio = salário da função" value={f.salario ?? ""} onChange={(e) => { const v = e.target.value.replace(",", "."); setF({ ...f, salario: v.trim() === "" ? null : Number(v) }); }} />
             <span className="text-xs text-muted-foreground">Deixe vazio para usar o salário da função.</span>
