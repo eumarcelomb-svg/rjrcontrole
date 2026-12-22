@@ -14,6 +14,27 @@ const salarios = { porFuncao: {}, divisor: 220, pct50: 50, pct100: 100 };
 const ajuste = (inicio: string, fim: string, h50: number, h100: number): AjusteFolha => ({ data_pagamento: "2026-11-20", colaborador_id: id, colaborador_nome: "Teste", periodo_inicio: inicio, periodo_fim: fim, horas50: h50, horas100: h100, motivo: "Extras não medidas" });
 const ajustes = [ajuste("2026-11-02", "2026-11-08", 10, 3), ajuste("2026-11-09", "2026-11-15", 8, 2)];
 
+describe("desconto de uma diária por falta", () => {
+  const col = { ...cols[0]!, salario: 6000 };
+  const s = { ...salarios, porFuncao: { Montador: 3000 } };
+  it("usa o salário da função dividido por 30, sem substituir a base individual", () => {
+    const marcas = { [`${id}|2026-11-03`]: "F" as const, [`${id}|2026-11-04`]: "F" as const, [`${id}|2026-11-05`]: "J" as const };
+    const f = calcularFolha("2026-11-20", [col], marcas, {}, { feriados: [] }, {}, s);
+    expect(f.itens[0]).toMatchObject({ faltas: 2, descontoFaltas: 200, base: 2800, total: 2800 });
+    expect(recebimentoColaborador(new Date(2026, 10, 3), col, marcas, {}, { feriados: [] }, {}, s).total).toBe(2800);
+  });
+  it("usa o salário individual quando a função não tem salário cadastrado", () => {
+    const f = calcularFolha("2026-11-20", [col], { [`${id}|2026-11-03`]: "F" }, {}, { feriados: [] }, {}, salarios);
+    expect(f.itens[0]).toMatchObject({ descontoFaltas: 200, base: 2800 });
+  });
+  it("mantém uma diária diferente para cada função", () => {
+    const outro = { ...col, id: "outro", funcao: "Soldador" };
+    const f = calcularFolha("2026-11-20", [col, outro], { [`${id}|2026-11-03`]: "F", "outro|2026-11-03": "F" }, {}, { feriados: [] }, {}, { ...s, porFuncao: { Montador: 3000, Soldador: 4500 } });
+    expect(f.itens.find((i) => i.colaborador_id === id)?.descontoFaltas).toBe(100);
+    expect(f.itens.find((i) => i.colaborador_id === "outro")?.descontoFaltas).toBe(150);
+  });
+});
+
 describe("total quinzenal no card do colaborador", () => {
   const col = { id, nome: "Teste", cpf: "", funcao: "Montador", ativo: true, salario: 2200 };
   const pontos = {

@@ -336,7 +336,7 @@ export function FolhaPage({ cols, marcas, horas, jornada, pontos, salarios, tipo
           <tfoot><tr><td className="py-2 font-semibold" colSpan={5}>Total da folha</td><td className="text-right font-bold">{fmtR(ver ? ver.total : folha.total)}</td></tr></tfoot>
         </table>
       </div>
-      {!diaria && <p className="text-xs text-muted-foreground">Faltas geram desconto proporcional automático na base quinzenal.</p>}
+      {!diaria && <p className="text-xs text-muted-foreground">Cada falta desconta uma diária: salário mensal da função ÷ 30. Sem salário cadastrado para a função, usa-se o salário do colaborador. Folhas já fechadas mantêm os valores salvos.</p>}
       {diaria && !itens.length && <p className="text-sm text-muted-foreground">Nenhuma diária a pagar neste período.</p>}
       {diaria && cols.some((c) => c.ativo && !(c.valorDiaria && c.valorDiaria > 0)) && <p role="alert" className="text-sm text-destructive">Informe o valor da diária no cadastro dos diaristas para calcular seus pagamentos.</p>}
       {!diaria && <section className="space-y-3 border-t pt-3">
