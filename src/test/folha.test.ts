@@ -72,6 +72,16 @@ describe("total quinzenal no card do colaborador", () => {
   });
 });
 
+describe("proporção de colaboradores novos pela data de admissão", () => {
+  it("calcula a base proporcional para colaborador admitido no meio da quinzena", () => {
+    const colNovo = { id: "novo", nome: "Novo", cpf: "", funcao: "Montador", ativo: true, salario: 2200, dataAdmissao: "2026-11-08" };
+    const folha = calcularFolha("2026-11-20", [colNovo], {}, {}, { feriados: [] }, {}, salarios);
+    // 15 dias no total (01 a 15). Dias válidos a partir de 08/11: 08, 09, 10, 11, 12, 13, 14, 15 (8 dias).
+    // Proporção = 8/15. Base bruta = 2200 * 0.5 * (8/15) = 1100 * 8 / 15 = 586.67
+    expect(folha.itens[0]?.base).toBeCloseTo(586.67, 2);
+  });
+});
+
 describe("correções pontuais de extras na folha", () => {
   it("soma as semanas 02–08/11 e 09–15/11 a 50% e 100% no pagamento de 20/11", () => {
     const folha = calcularFolha("2026-11-20", cols, {}, {}, { feriados: [] }, {}, salarios, ajustes);
