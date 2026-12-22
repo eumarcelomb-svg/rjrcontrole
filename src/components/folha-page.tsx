@@ -29,8 +29,8 @@ export function FolhaPage({ cols, marcas, horas, jornada, pontos, salarios, tipo
   const opcoes = useMemo(() => datasPagamento(new Date(), 6, 3), []);
   const colsFiltradas = useMemo(() => {
     if (!removerSemExtras) return cols;
-    return cols.filter((c) => c.ativo);
-  }, [cols, removerSemExtras]);
+    return cols.filter((c) => c.ativo || (c.dataAdmissao && c.dataAdmissao <= folha.fim));
+  }, [cols, removerSemExtras, folha.fim]);
   const folha = useMemo(() => calcularFolha(data, colsFiltradas, marcas, horas, jornada, pontos, salarios, ajustes, tipoFolha), [data, colsFiltradas, marcas, horas, jornada, pontos, salarios, ajustes, tipoFolha]);
   const recarregar = async () => {
     setCarregando(true);
