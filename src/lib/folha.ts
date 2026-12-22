@@ -74,7 +74,14 @@ export function calcularFolha(dataPagamento: string, cols: Colaborador[], m: Mar
       const cd = calcDia(k, d, m, h, j, p);
       return m[k] === "P" || cd.h > 0 || cd.e > 0;
     }).length;
-    const baseBruta = c.ativo ? r.salario * PERCENTUAL_QUINZENA : 0;
+    const diasNoPeriodo = dias.length;
+    const diasValidosColab = dias.filter((d) => {
+      const isoD = iso(d);
+      if (c.dataAdmissao && isoD < c.dataAdmissao) return false;
+      return true;
+    });
+    const proporcaoAdmissao = diasNoPeriodo > 0 ? diasValidosColab.length / diasNoPeriodo : 1;
+    const baseBruta = c.ativo ? r.salario * PERCENTUAL_QUINZENA * proporcaoAdmissao : 0;
     // Uma diária por falta, pelo salário da função; sem cadastro, usa o salário do colaborador.
     const salarioFuncao = s.porFuncao[c.funcao] ?? r.salario;
     const valorDiaSalario = Math.max(0, salarioFuncao) / 30;
