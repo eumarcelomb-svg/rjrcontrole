@@ -60,8 +60,8 @@ function FechamentoFolha() {
   const navigate = Route.useNavigate();
   const mudarFuncao = (valor: string) => { void navigate({ search: (prev) => { const { funcao: _anterior, ...restante } = prev; return { ...restante, ...(valor ? { funcao: valor } : {}) }; }, replace: true, resetScroll: false }); };
   const [tipoFolha, setTipoFolha] = useState<"quinzenal" | "diaria">("quinzenal");
-  const colsQuinzenal = useMemo(() => colaboradoresDaFolha(data.cols, "quinzenal"), [data.cols]);
-  const colsDiaria = useMemo(() => colaboradoresDaFolha(data.cols, "diaria"), [data.cols]);
+  const colsQuinzenal = useMemo(() => colaboradoresDaFolha(data?.cols ?? [], "quinzenal"), [data?.cols]);
+  const colsDiaria = useMemo(() => colaboradoresDaFolha(data?.cols ?? [], "diaria"), [data?.cols]);
 
   return <div className="min-h-screen bg-background text-foreground">
     <header className="border-b bg-card">
