@@ -237,8 +237,7 @@ export function resumo(id: string, funcao: string, dias: Date[], m: Marcas, h: H
   const extrasDias: ExtraDia[] = [];
   for (const d of dias) {
     const dataIso = iso(d);
-    if (dataAdmissao && dataIso < dataIso) continue;
-    if (tipoRecebimento === "diaria" && dataAdmissao && dataIso < dataAdmissao) continue;
+    if (dataAdmissao && dataIso < dataAdmissao) continue;
     const k = `${id}|${dataIso}`;
     const c = calcDia(k, d, m, h, j, p);
     normais += c.h;
